@@ -55,10 +55,24 @@ h = {}; c.patch(h, perfectFlute);
 assert.equal(h.distance, 'ダート〜1400m');
 assert.equal(h.targets, 'JBCスプリント');
 let stayer=row({lower_m:2700,upper_m:3500},{lower_m:1700,upper_m:2500},1000);stayer.sex='牡';stayer.career.representative_targets=['菊花賞'];h={};c.patch(h,stayer);assert.equal(h.distance,'芝2400m〜');assert.equal(h.targets,'菊花賞');
-for(const count of [0,333,334,399,400,500,600,601,666,667,1000]){h={};c.patch(h,row({lower_m:1400,upper_m:1800},{lower_m:1200,upper_m:1600},count));const grade=n=>n>=601?'◎':n>=334?'○':'△';assert.equal(h.turf,grade(count));assert.equal(h.dirt,grade(1000-count));assert.ok(!(h.turf==='◎'&&h.dirt==='◎'));}
+for(let count=0;count<=1000;count++){
+  h={};c.patch(h,row({lower_m:1400,upper_m:1800},{lower_m:1200,upper_m:1600},count));
+  const grade=n=>n>=600?'◎':n>=401?'○':'△';
+  assert.equal(h.turf,grade(count));assert.equal(h.dirt,grade(1000-count));
+  if(h.turf==='◎')assert.equal(h.dirt,'△');
+  if(h.dirt==='◎')assert.equal(h.turf,'△');
+}
+const historical=row({lower_m:1400,upper_m:1800},{lower_m:1200,upper_m:1600},391);
+Object.assign(historical.suitability.individual_assessment,{
+  schema_version:'rar-cohort85-reference-estimate-v2',surface_display:{turf:'○',dirt:'○'},
+  surface_display_rule:'RAR_SURFACE_DISPLAY_FROZEN_20261126_V1'
+});
+const historicalBefore=JSON.stringify(historical);
+h={};c.patch(h,historical);assert.equal(h.turf,'△');assert.equal(h.dirt,'◎');
+assert.equal(JSON.stringify(historical),historicalBefore);
 let conflict=row({lower_m:2700,upper_m:3500},{lower_m:1000,upper_m:1500},1000);conflict.recorded_suitability={distance:'芝2700〜3500m',turf:'◎',dirt:'◎',targets:'フェブラリーS'};h={};c.patch(h,conflict);assert.equal(h.distance,'芝2400m〜');assert.equal(h.turf,'◎');assert.equal(h.dirt,'△');
 const worker=fs.readFileSync('sw.js','utf8');const inject=worker.slice(worker.indexOf('const SYSTEM_MASTER_SCRIPT='),worker.indexOf('const RC66_BRAND_CSS='));const cache=vm.createContext({});vm.runInContext(inject+'this.inject=injectSystemMasterSync;',cache);const migrated=cache.inject('<body><script src="./system-master-sync-career-v2.js?v=old"></script></body>');assert.match(migrated,/system-master-sync-career-v6.js/);assert.doesNotMatch(migrated,/career-v2/);assert.equal((migrated.match(/system-master-sync/g)||[]).length,1);
-console.log('FIVE_FIXES_FEMALE_CLASSICS_BAND_MATCH_601_BOUNDARY_LONG_DISPLAY_CACHED_HTML_UPGRADE_PASS');
+console.log('SURFACE_GRADE_BOUNDARIES_EXISTING_DISTANCE_TARGETS_AND_CACHED_HTML_UPGRADE_PASS');
 
 const display = vm.createContext({});
 const helpers = html.slice(html.indexOf('function suitabilityDistanceText('), html.indexOf('function effectiveRegisteredName('));
@@ -111,7 +125,7 @@ vm.runInNewContext(worker, {
     return new Response('updated script');
   },
 });
-const scriptUrl = `${origin}/system-master-sync-career-v6.js?v=suitability-labels-20261128`;
+const scriptUrl = `${origin}/system-master-sync-career-v6.js?v=surface-grades-20261129`;
 let response;
 handlers.fetch({request:{url:scriptUrl,method:'GET'},respondWith(value){response=value;}});
 assert.equal(await (await response).text(), 'updated script');

@@ -704,7 +704,8 @@ function distanceIntervalLabel(band) {
 }
 function surfaceSymbols(counts){
   if(!counts||!['turf','dirt'].every(k=>Number.isInteger(counts[k])&&counts[k]>=0&&counts[k]<=1000)||counts.turf+counts.dirt!==1000)return null;
-  return Object.fromEntries(['turf','dirt'].map(k=>[k,counts[k]>=601?'◎':counts[k]>=334?'○':'△']));
+  const grade=n=>n>=600?'◎':n>=401?'○':'△';
+  return {turf:grade(counts.turf),dirt:grade(counts.dirt)};
 }
 function aptitudePresentation(record){
   const a=record.suitability?.individual_assessment;
@@ -838,13 +839,9 @@ function aptitudePresentation(record){
       ? individual : null;
     if (h.individualAssessment) {
       const counts=individual.sample_counts.surface;
-      const grade=n=>n>=601?'◎':n>=334?'○':'△';
-      const valid=['turf','dirt'].every(k=>Number.isInteger(counts[k])&&counts[k]>=0&&counts[k]<=1000);
-      const supplied=individual.surface_display;
-      const verified=individual.surface_display_rule==='RAR_SURFACE_DISPLAY_FROZEN_20261126_V1'
-        && valid && ['turf','dirt'].every(k=>supplied?.[k]===grade(counts[k]));
+      const symbols=surfaceSymbols(counts);
       // Legacy published assessments retain raw counts; derive display only.
-      for(const k of ['turf','dirt']) h[k]=verified?supplied[k]:valid?grade(counts[k]):'参照分布 '+counts[k]+'／1000';
+      for(const k of ['turf','dirt']) h[k]=symbols?.[k] ?? '参照分布 '+counts[k]+'／1000';
       const histogram=individual.sample_counts.distance || {};
       const values=Object.entries(histogram).map(([d,n])=>[Number(d),Number(n)]).sort((a,b)=>a[0]-b[0]);
       if(values.length && values.every(([d,n])=>Number.isInteger(d)&&d>0&&Number.isInteger(n)&&n>=0)
@@ -857,7 +854,7 @@ function aptitudePresentation(record){
           for(const r of individual.sample_counts.joint||[]){const bucket=h.distanceHistogramBySurface[r.surface];
             if(bucket)bucket[r.distance_m]=(bucket[r.distance_m]||0)+r.count;}
         }
-        if(valid){
+        if(symbols){
           const active=['turf','dirt'].filter(k=>counts[k]>=334);
           const labels=active.map(k=>{
             const bins=Object.entries(h.distanceHistogramBySurface[k]||{}).map(([d,n])=>[Number(d),Number(n)]).sort((a,b)=>a[0]-b[0]);
