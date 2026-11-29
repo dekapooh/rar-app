@@ -49,16 +49,28 @@
     })
   });
 
-  // Official recruitment-status snapshot. Scoring/FROZEN data is never changed here.
+  // Official club lists checked on 2026-11-29. Apply only to the verified number ranges.
   const RECRUITMENT_SNAPSHOTS = Object.freeze({
+    '2026:silk': Object.freeze({
+      source_url: 'https://silkhorseclub.jp/horse_info/boshu/list',
+      last_no: 85,
+      open_nos: Object.freeze([13,22,38,51,83]),
+      limited_nos: Object.freeze([38]),
+      limited_label: '満口近し',
+      cancelled_nos: Object.freeze([])
+    }),
     '2026:carrot': Object.freeze({
-      source_date: '2026-09-23',
-      open_nos: Object.freeze([12,20,26,30,31,34,37,38,61,79,82,91,92,93,94]),
+      source_url: 'https://carrotclub.net/office/news_backno.asp?cate=30',
+      last_no: 94,
+      open_nos: Object.freeze([]),
       cancelled_nos: Object.freeze([56,62])
     }),
     '2026:tokyo_tc': Object.freeze({
-      source_date: '2026-09-23',
+      source_url: 'https://www.tokyo-tc.com/next',
+      last_no: 41,
       open_nos: Object.freeze([2,5,6,8,9,16,17,21,24,25,26,29,32,34,35,36,37,39,41]),
+      limited_nos: Object.freeze([2,8,32,34]),
+      limited_label: '残口わずか',
       cancelled_nos: Object.freeze([27])
     })
   });
@@ -177,8 +189,9 @@
 
   function applyRecruitmentSnapshot(h, datasetKey) {
     const snapshot = RECRUITMENT_SNAPSHOTS[String(datasetKey || '')];
-    if (!snapshot) return h;
     const no = Number(h.no);
+    if (!snapshot || !Number.isInteger(no) || no < 1 || no > snapshot.last_no) return h;
+    h.recruitmentLimitedLabel = snapshot.limited_nos?.includes(no) ? snapshot.limited_label : '';
     if (snapshot.cancelled_nos.includes(no)) {
       h.recruitmentStatus = 'cancelled';
       h.full = true;
@@ -194,16 +207,22 @@
     return h;
   }
 
-  function renderRecruitmentUpdate() {
-    if (typeof HORSES === 'undefined' || !Array.isArray(HORSES)) return;
-    const cards = [...document.querySelectorAll('#home .topic-card')];
-    const card = cards.find(el => String(el.querySelector('.topic-meta')?.textContent || '').includes('募集状況 UPDATE'));
+  function renderRecruitmentUpdate(data, horses) {
+    const card = document.getElementById('recruitmentUpdateCard');
     if (!card) return;
-    const title = card.querySelector('b');
-    const copy = card.querySelector('p');
-    const openCount = HORSES.filter(h => !h.full).length;
-    if (title) title.textContent = '最新の募集状況を反映';
-    if (copy) copy.textContent = `現在の募集中は${openCount}頭。満口除外フィルタにも選択中クラブの最新状況を反映しました。`;
+    const snapshot = RECRUITMENT_SNAPSHOTS[data.dataset_key];
+    card.hidden = !snapshot;
+    if (!snapshot) return;
+    const openCount = horses.filter(h => h.recruitmentStatus === 'open').length;
+    const fullCount = horses.filter(h => h.recruitmentStatus === 'full').length;
+    const limitedCount = horses.filter(h => h.recruitmentLimitedLabel).length;
+    const cancelledCount = horses.filter(h => h.recruitmentStatus === 'cancelled').length;
+    const limited = limitedCount ? `（うち${snapshot.limited_label} ${limitedCount}頭）` : '';
+    const cancelled = cancelledCount ? `／募集取消 ${cancelledCount}頭` : '';
+    card.querySelector('b').textContent = `${data.club_name}の募集状況`;
+    card.querySelector('p').textContent = `募集中 ${openCount}頭${limited}／満口 ${fullCount}頭${cancelled}`;
+    card.querySelector('a').href = snapshot.source_url;
+    document.getElementById('tokyoSecondRecruitment').hidden = data.dataset_key !== '2026:tokyo_tc';
   }
 
   let availableDatasets = [LEGACY_DATASET];
@@ -950,7 +969,7 @@ function aptitudePresentation(record){
       return base;
     });
     HORSES.splice(0, HORSES.length, ...nextHorses);
-    renderRecruitmentUpdate();
+    renderRecruitmentUpdate(data, nextHorses);
 
     if (typeof CAREER_META !== 'undefined' && CAREER_META) {
       for (const key of Object.keys(CAREER_META)) delete CAREER_META[key];

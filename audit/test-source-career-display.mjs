@@ -125,7 +125,7 @@ vm.runInNewContext(worker, {
     return new Response('updated script');
   },
 });
-const scriptUrl = `${origin}/system-master-sync-career-v6.js?v=surface-grades-20261129`;
+const scriptUrl = `${origin}/system-master-sync-career-v6.js?v=recruitment-20261129`;
 let response;
 handlers.fetch({request:{url:scriptUrl,method:'GET'},respondWith(value){response=value;}});
 assert.equal(await (await response).text(), 'updated script');

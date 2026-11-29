@@ -353,6 +353,13 @@ main{padding-top:84px}
   padding:13px 14px;
 }
 .topic-card .topic-meta{color:#259568;font-weight:800}
+#recruitmentUpdateCard p{margin:4px 0;font-size:13px}
+#recruitmentUpdateCard a{color:var(--rar-deep);font-size:12px}
+#tokyoSecondRecruitment{margin-top:10px;padding-top:9px;border-top:1px solid #D9E5DE}
+#tokyoSecondRecruitment summary{margin:8px 0;font-size:13px;font-weight:700;cursor:pointer}
+.recruitment-lineup{width:100%;margin:4px 0 8px;border-collapse:collapse;font-size:12px;line-height:1.5}
+.recruitment-lineup th,.recruitment-lineup td{padding:5px 3px;text-align:left;border-bottom:1px solid #D9E5DE}
+.recruitment-lineup :is(th,td):last-child{text-align:right;white-space:nowrap}
 
 /* Bright Personal Point accent — intentionally more visible than Official. */
 .score.personal-adjusted,
@@ -2055,7 +2062,32 @@ main{padding-top:84px}
       <h1>募集馬選びをスマートに</h1>
       <div class="home-lead">募集馬選びをアシストする RAR</div>
     </div>
-<div class="home-section-title">更新情報</div><div class="topic-card"><div class="topic-meta">募集状況 UPDATE</div><b>2次募集結果を反映</b><p>現在の募集中は10頭。満口除外フィルタにも最新状況を反映しました。</p></div>
+<div class="home-section-title">更新情報</div>
+<div class="topic-card" id="recruitmentUpdateCard" hidden>
+  <div class="topic-meta">公式確認 2026/11/29</div>
+  <b>募集状況</b><p></p>
+  <a target="_blank" rel="noopener noreferrer">クラブ公式の募集状況を見る</a>
+  <div id="tokyoSecondRecruitment" hidden>
+    <b>第2次募集 7頭 <small>RAR未採点</small></b>
+    <p>先行受付 12月11日 12:00〜12月14日 15:00<br>Webカタログ・測尺・動画公開 12月4日</p>
+    <details>
+      <summary>募集馬と一口価格</summary>
+      <table class="recruitment-lineup">
+        <thead><tr><th scope="col">募集馬</th><th scope="col">父</th><th scope="col">一口価格</th></tr></thead>
+        <tbody>
+          <tr><td>ブラックスビーチの25（牡）</td><td>エフフォーリア</td><td>9万円</td></tr>
+          <tr><td>ルージュアリュールの25（牡）</td><td>エフフォーリア</td><td>7.5万円</td></tr>
+          <tr><td>ルージュアドラブルの25（牡）</td><td>キタサンブラック</td><td>9万円</td></tr>
+          <tr><td>ミスエクストラの25（牡）</td><td>コントレイル</td><td>22万円</td></tr>
+          <tr><td>レディハリウッドの25（牝）</td><td>Baaeed</td><td>7.5万円</td></tr>
+          <tr><td>レッドルーヴルの25（牝）</td><td>タイトルホルダー</td><td>5万円</td></tr>
+          <tr><td>インナリオの25（牝）</td><td>リオンディーズ</td><td>17万円</td></tr>
+        </tbody>
+      </table>
+    </details>
+    <a href="https://www.tokyo-tc.com/info/detail/11806" target="_blank" rel="noopener noreferrer">クラブ公式の第2次募集案内を見る</a>
+  </div>
+</div>
 <div class="topic-card"><div class="topic-meta">β UPDATE</div><b>個別馬ページをアップデート</b><p>測尺・各種適性・狙いレース・精査済みのひとことコメントを追加しました。</p></div>
 <div class="topic-card"><div class="topic-meta">β UPDATE</div><b>お気に入り比較に対応</b><p>お気に入り馬だけをランキング抽出し、選択した評価項目で比較できます。</p></div>
 <div class="topic-card"><div class="topic-meta">β UPDATE</div><b>ランキング表示ベースを保存</b><p>マイページで設定した評価項目・お気に入り・募集中の条件をランキングへ自動反映します。</p></div>
@@ -2854,7 +2886,7 @@ function isHorseRecruitmentOpen(h){
 function recruitmentStatusLabel(h){
  if(h?.recruitmentStatus==="cancelled")return "募集取消";
  if(isHistoricalRecruitmentClosed())return "募集終了";
- return h?.full?"満口":"募集中";
+ return h?.recruitmentLimitedLabel || (h?.full?"満口":"募集中");
 }
 function closedRecruitmentFilterLabel(){
  return isHistoricalRecruitmentClosed()?"募集終了":"満口";
@@ -3576,7 +3608,7 @@ function renderSearch(){
    const textHit=!q || String(h.no)===q || String(h.no).includes(q) ||
      [h.name,h.registeredNameOfficial,h.sire,h.dam].some(v=>String(v||"").toLowerCase().includes(q));
    const sexHit=!sex || sexKind(h.sex)===sex;
-   const statusHit=!status || (status==="open" ? isHorseRecruitmentOpen(h) : !isHorseRecruitmentOpen(h));
+   const statusHit=!status || (status==="open" ? isHorseRecruitmentOpen(h) : !isHorseRecruitmentOpen(h) && h.recruitmentStatus!=="cancelled");
    const favHit=!favOnly || !!state.favorites[h.no];
 
    const turf=surfaceStrength(h.turf);
@@ -4673,7 +4705,7 @@ applyRankBase(); syncBaseControls(); syncPlanLocks(); syncScenarioButtons(); syn
 window.addEventListener("online",()=>{updateAppDiagnostics();updateConnectivityUI();}); window.addEventListener("offline",()=>{updateAppDiagnostics();updateConnectivityUI();});
 </script>
 
-<script src="./system-master-sync-career-v6.js?v=surface-grades-20261129" defer></script>
+<script src="./system-master-sync-career-v6.js?v=recruitment-20261129" defer></script>
 
 <script>
 if ("serviceWorker" in navigator) {
