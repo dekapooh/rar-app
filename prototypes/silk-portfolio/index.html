@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="ja"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>RAR｜シルク募集作戦 試作</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f1f5f7;color:#173344;font:15px/1.6 system-ui,sans-serif}main{max-width:780px;margin:auto;padding:20px 14px 48px}header{background:#153743;color:white;padding:22px;border-radius:18px}h1,h2,p{margin:0 0 9px}h1{font-size:25px}h2{font-size:18px}small{color:#496171}header small{color:#d0e4e9}.section,article{background:white;border:1px solid #dce6e8;border-radius:14px;margin:12px 0;padding:14px}.top,.actions,.fields{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.top{justify-content:space-between}.tag{background:#e5f1f2;color:#1b5158;border-radius:20px;padding:2px 9px;display:inline-block;font-size:13px}.rank{color:#176266;font-weight:750;margin-right:7px}.info{margin:8px 0}.actions{margin-top:12px}button,input,select,textarea{font:inherit;border:1px solid #b8cbd2;border-radius:8px;background:#fff;color:#173344;min-height:42px;padding:5px 10px}button{cursor:pointer}button:disabled{opacity:.42;cursor:default}button[aria-pressed=true],.primary{background:#146363;border-color:#146363;color:white}.star[aria-pressed=true]{background:#ffe9a8;border-color:#cca458;color:#553800}.fields label{display:grid;gap:3px;flex:1;min-width:85px;margin-bottom:7px}.wide{display:grid;gap:5px;margin-top:8px}textarea{width:100%;resize:vertical}dialog{width:min(92vw,570px);border:0;border-radius:16px;padding:20px;color:#173344;max-height:90dvh}dialog::backdrop{background:#12323bbb}.err{color:#9e3027}ol{padding:0;list-style:none}.muted{font-size:13px;color:#496171}#status{margin:8px 0;color:#125657}summary{cursor:pointer}
+</style>
+<main>
+<header><small>RAR / PRIVATE PROTOTYPE</small><h1>シルク募集作戦</h1><p>欲しい順と、抽優を使う馬は別。</p><small>架空の候補・参考値です。実際の募集や当選見込みではありません。</small></header>
+<section class="section"><div class="top"><h2>ポートフォリオ</h2><div class="actions"><button id="owned">出資済みだけ</button><button id="both">候補を含む</button></div></div><div id="portfolio"></div><small>主戦だけを集計。サブは馬ごとの欄に表示。</small></section>
+<section class="section"><div class="top"><h2>候補の欲しい順</h2><span id="star-summary" class="tag"></span></div><p class="muted">矢印で順位を変更。☆を押すと抽優の印だけ移ります。応募は行いません。</p><div id="status" aria-live="polite"></div><ol id="horses"></ol><button id="reset">試作データを初期化</button></section>
+</main>
+<dialog id="editor" aria-labelledby="editor-title"><form id="form"><h2 id="editor-title"></h2><p id="reference" class="muted"></p><div id="ranges"></div>
+<div class="fields"><label>主戦<select id="main"><option value="">未設定</option><option>芝</option><option>ダート</option></select></label><label>脚質<select id="style"><option value="">未設定</option><option>逃げ</option><option>先行</option><option>差し</option><option>追込</option></select></label><label>成長型<select id="growth"><option value="">未設定</option><option>早め</option><option>標準</option><option>晩成</option></select></label></div>
+<div id="notes"></div><p id="error" class="err" role="alert"></p><div class="actions"><button class="primary">保存</button><button type="button" id="cancel">閉じる</button></div></form></dialog>
+<script>
+"use strict";
+const defaults={order:[1,2,3,4,5],star:null,own:{},mode:"both"};
+const key="rarPortfolioSilkPrototype202612_v1";
+const horses={
+1:{name:"候補A",ref:"芝 1600〜2000m",line:"実績線より上"},
+2:{name:"候補B",ref:"芝 1800〜2400m",line:"実績線より下"},
+3:{name:"候補C",ref:"ダート 1600〜1900m",line:"実績は境目"},
+4:{name:"候補D",ref:"芝 1400〜1600m",line:"実績資料なし"},
+5:{name:"候補E",ref:"ダート 1200〜1400m",line:"実績は境目"}};
+const surfaces=["芝","ダート"], kinds=["馬体","歩様","血統","適性","成長型","価格・獲得"];
+const $=id=>document.getElementById(id);
+function load(){
+ try{const a=JSON.parse(localStorage.getItem(key));
+ if(a&&Array.isArray(a.order)&&a.order.length===5&&new Set(a.order).size===5&&a.order.every(i=>Object.hasOwn(horses,i))) return {...defaults,...a,star:a.order.includes(a.star)?a.star:null};
+ }catch{}
+ return structuredClone(defaults);
+}
+let state=load(), editId=null;
+function save(){try{localStorage.setItem(key,JSON.stringify(state));return true;}catch{return false;}}
+function announce(msg){$("status").textContent=msg+(save()?"":"（このブラウザでは端末保存できません）");}
+function add(parent,tag,txt,cls){const el=document.createElement(tag);el.textContent=txt;if(cls)el.className=cls;parent.append(el);return el;}
+function button(parent,label,fn,attrs){const b=add(parent,"button",label);b.type="button";Object.entries(attrs??{}).forEach(([k,v])=>b.setAttribute(k,v));b.onclick=fn;return b;}
+function changeRank(i,d){const n=state.order.indexOf(i), j=n+d;if(j<0||j>=state.order.length)return;
+ [state.order[n],state.order[j]]=[state.order[j],state.order[n]];render();announce(horses[i].name+"を"+(j+1)+"位に移動");const b=$("up-"+i);(b.disabled?$("down-"+i):b).focus();}
+function toggleStar(i){state.star=state.star===i?null:i;render();announce(state.star===null?"抽優を解除":horses[i].name+"に抽優を設定");$("star-"+i).focus();}
+function ownLabel(o){
+ if(!o)return "自分の見立て：未設定";
+ let values=surfaces.filter(s=>o.range[s]?.[0]).map(s=>(s===o.main?"主戦 ":"サブ ")+s+o.range[s].join("〜")+"m");
+ return "自分の見立て："+(values.join(" ／ ")||"距離未設定")+[o.style,o.growth].filter(Boolean).map(s=>" ／ "+s).join("");
+}
+function render(){
+ $("horses").replaceChildren();
+ $("star-summary").textContent=state.star?"★ 抽優："+horses[state.star].name:"☆ 抽優未設定";
+ state.order.forEach((id,i)=>{
+  const h=horses[id], o=state.own[id], li=add($("horses"),"li",""), a=add(li,"article",""), top=add(a,"div","","top");
+  const title=add(top,"strong","");add(title,"span",(i+1)+"位","rank");title.append(h.name);
+  button(top,state.star===id?"★ 抽優":"☆ 抽優",()=>toggleStar(id),{"id":"star-"+id,"class":"star","aria-label":h.name+"の抽優","aria-pressed":String(state.star===id)});
+  const info=add(a,"div","","info");add(info,"div","実績： "+h.line+"（サンプル）","tag");
+  add(info,"div","一般抽選：不明 ｜ 抽優あり：不明","muted");
+  add(info,"div",ownLabel(o));
+  add(info,"div","RAR参考： "+h.ref+"（サンプル）","muted");
+  if(o&&Object.values(o.notes).some(Boolean)){const details=add(info,"details","");add(details,"summary","一口メモ");for(const k of kinds)if(o.notes[k])add(details,"p",k+"： "+o.notes[k]);}
+  const actions=add(a,"div","","actions");
+  button(actions,"↑ 上へ",()=>changeRank(id,-1),{id:"up-"+id,"aria-label":h.name+"を上へ"}).disabled=i===0;
+  button(actions,"↓ 下へ",()=>changeRank(id,1),{id:"down-"+id,"aria-label":h.name+"を下へ"}).disabled=i===state.order.length-1;
+  button(actions,"見立て・メモを編集",()=>openEdit(id),{"aria-label":h.name+"の見立て・メモを編集"});
+ });
+ $("owned").setAttribute("aria-pressed",String(state.mode==="owned"));$("both").setAttribute("aria-pressed",String(state.mode==="both"));
+ const count={"芝":1,"ダート":1,"未設定":0};
+ if(state.mode==="both")for(const id of state.order)count[state.own[id]?.main||"未設定"]++;
+ $("portfolio").textContent="芝 "+count["芝"]+"頭 ／ ダート "+count["ダート"]+"頭 ／ 未設定 "+count["未設定"]+"頭";
+}
+function openEdit(id){
+ editId=id;
+ const o=state.own[id]??{main:"",style:"",growth:"",range:{},notes:{}};
+ $("editor-title").textContent=horses[id].name+"｜自分の見立て";
+ $("reference").textContent="RAR参考（別保存・サンプル）："+horses[id].ref;
+ for(const k of ["main","style","growth"])$(k).value=o[k]??"";
+ $("ranges").replaceChildren();
+ surfaces.forEach((s,i)=>{
+  add($("ranges"),"strong",s+"の距離適性");
+  const row=add($("ranges"),"div","","fields");
+  ["下限","上限"].forEach((label,j)=>{const w=add(row,"label",label);const sel=add(w,"select","");sel.id="range-"+i+"-"+j;sel.setAttribute("aria-label",s+label);
+   sel.add(new Option("未設定",""));for(let d=1000;d<=3600;d+=100)sel.add(new Option(d+"m",String(d)));sel.value=String(o.range[s]?.[j]??"");});
+ });
+ $("notes").replaceChildren();
+ kinds.forEach((k,i)=>{const w=add($("notes"),"label",k+"の一口メモ","wide");const t=add(w,"textarea","");t.id="note-"+i;t.rows=1;t.maxLength=160;t.value=o.notes[k]??"";});
+ $("error").textContent="";$("editor").showModal();
+}
+$("form").onsubmit=e=>{
+ e.preventDefault();const range={}, notes={};
+ function error(msg){$("error").textContent=msg;}
+ for(const [i,s] of surfaces.entries()){
+  const a=$("range-"+i+"-0").value,b=$("range-"+i+"-1").value;
+  if(Boolean(a)!==Boolean(b))return error(s+"の下限と上限を両方選んでください。");
+  if(a&&Number(a)>Number(b))return error(s+"の下限は上限以下にしてください。");
+  if(a)range[s]=[Number(a),Number(b)];
+ }
+ const configured=Object.keys(range), main=$("main").value||(configured.length===1?configured[0]:"");
+ if(main&&!range[main])return error("主戦に選んだ馬場の距離も入力してください。");
+ if(configured.length===2&&!main)return error("芝・ダート両方を入れる場合は、主戦を選んでください。");
+ kinds.forEach((k,i)=>notes[k]=$("note-"+i).value.trim());
+ state.own[editId]={range,main,style:$("style").value,growth:$("growth").value,notes};
+ $("editor").close();render();announce(horses[editId].name+"の自分の見立てを保存");document.querySelector('[aria-label="'+horses[editId].name+'の見立て・メモを編集"]').focus();
+};
+$("cancel").onclick=()=>$("editor").close();
+for(const id of ["owned","both"])$(id).onclick=()=>{state.mode=id;save();render();};
+$("reset").onclick=()=>{if(confirm("この試作の順位・見立て・メモだけを初期化しますか？")){state=structuredClone(defaults);render();announce("試作データを初期化");}};
+render();
+</script></html>
