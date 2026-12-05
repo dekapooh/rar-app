@@ -1,4 +1,4 @@
-const CACHE_NAME="rar-rc71-recruitment-20261129-v70";
+const CACHE_NAME="rar-rc71-portfolio-20261206-v71";
 const APP_SHELL=[
   "./","./index.html","./manifest.webmanifest","./icon-192.png","./icon-512.png","./hero-rc65.png","./brand-horse-rc65.png","./system-master-sync.js","./system-master-sync-career-v6.js?v=recruitment-20261129","./assets/header-silks/silk.webp","./assets/header-silks/tokyo-tc.webp","./assets/header-silks/carrot.webp"
 ];
@@ -135,7 +135,7 @@ window.addEventListener("DOMContentLoaded",()=>{
   return injectSystemMasterSync(out);
 }
 
-self.addEventListener("install",event=>{event.waitUntil((async()=>{const cache=await caches.open(CACHE_NAME);await Promise.allSettled(APP_SHELL.map(url=>cache.add(url)));})());self.skipWaiting();});
+self.addEventListener("install",event=>{event.waitUntil((async()=>{const cache=await caches.open(CACHE_NAME);await Promise.allSettled(APP_SHELL.map(url=>cache.add(new Request(new URL(url,self.registration.scope),{cache:"reload"}))));})());self.skipWaiting();});
 self.addEventListener("activate",event=>{event.waitUntil((async()=>{const keys=await caches.keys();await Promise.all(keys.filter(k=>k!==CACHE_NAME).map(k=>caches.delete(k)));await self.clients.claim();})());});
 self.addEventListener("fetch",event=>{
   if(event.request.method!=="GET") return;
