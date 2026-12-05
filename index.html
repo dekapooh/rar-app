@@ -2094,9 +2094,19 @@ header.rar-home-header #rarDatasetSelectors{cursor:auto}
 #portfolio .pf-team-pick{display:block;width:100%;min-height:56px;padding:4px 1px;text-align:center;font-size:clamp(9px,2.6vw,12px);font-weight:850;overflow-wrap:anywhere}
 #portfolio .pf-team-pick strong{display:block;font-size:18px;line-height:1.1;margin-top:3px;color:#164434}
 #portfolio .pf-team-pick small{font-size:9px;margin-left:2px}
-#portfolio .pf-team-remove{display:block;width:100%;min-height:30px;border-top:1px solid #d9e6dd;font-size:16px;line-height:1;background:#edf5ef}
-#portfolio .pf-team-add{min-height:88px;border:1px dashed #84a492;border-radius:10px;background:#fff;font-size:10px;font-weight:800}
-#portfolio .pf-team-add strong{display:block;font-size:23px;line-height:1.3}
+#portfolio .pf-team-shell{position:relative;margin:12px 0 14px}
+#portfolio .pf-team-shell .pf-team{margin:0}
+#portfolio .pf-team > summary{padding-right:35px;min-height:21px}
+#portfolio .pf-team-cell{position:relative}
+#portfolio .pf-team-pick{min-height:75px;padding:22px 2px 6px}
+#portfolio .pf-team-remove,#portfolio .pf-team-add{position:absolute;display:grid;place-items:center;width:38px;height:36px;z-index:1;background:none;border:0;min-height:0;padding:0;line-height:1}
+#portfolio .pf-team-add{top:3px;right:5px}
+#portfolio .pf-team-remove{top:0;right:0;width:34px;height:30px;place-items:start end;padding:3px}
+#portfolio .pf-team-remove span,#portfolio .pf-team-add span{display:grid;place-items:center;width:18px;height:18px;border:1px solid #bad0c1;border-radius:50%;background:#f2f7f3;color:#315c48;font:700 13px/1 system-ui,sans-serif}
+#portfolio .pf-team-add span{width:20px;height:20px}
+#portfolio .pf-team-remove:hover span,#portfolio .pf-team-add:hover span{background:#e3f0e6;border-color:#7da48b}
+#portfolio .pf-team-add:disabled{opacity:.38;cursor:default}
+#portfolio .pf-team-pick:focus-visible,#portfolio .pf-team-add:focus-visible,#portfolio .pf-team-remove:focus-visible{outline:2px solid #a97720;outline-offset:-2px;border-radius:7px}
 #portfolio .pf-team-foot{margin-top:8px;font-size:10px;color:#496558}
 #portfolio .pf-dialog{color:#193c2e;background:#fff;border:1px solid #d3e3d9;border-radius:16px;padding:14px;width:min(92vw,480px);max-height:80dvh;overflow:auto;box-shadow:0 16px 48px #18372d55}
 #portfolio .pf-dialog::backdrop{background:#101f19a0}
@@ -2266,11 +2276,14 @@ header.rar-home-header #rarDatasetSelectors{cursor:auto}
 
     <div id="rarPortfolioStrategy" class="pf-strategy" hidden></div>
     <div class="pf-switch" role="group" aria-label="集計する馬"><button type="button" id="rarPortfolioAll" aria-pressed="true">最終候補を含む</button><button type="button" id="rarPortfolioOwned" aria-pressed="false">出資済みだけ</button></div>
-    <details class="card pf-team" open><summary>チーム編成 <span class="note" id="rarTeamCount"></span></summary>
+    <div class="pf-team-shell">
+    <details class="card pf-team" id="rarTeamDetails" open><summary>チーム編成 <span class="note" id="rarTeamCount"></span></summary>
       <div class="pf-team-intro"><span id="rarPortfolioSummary"></span>を集計。項目窓の名前を押すと入れ替えできます。</div>
       <div class="pf-team-grid" id="rarTeamGrid"></div>
       <div class="pf-team-foot">1頭が複数項目に入ります。芝・ダートは自分の馬場適性、牡・牝は登録情報、路線は自分のタグから集計。</div>
     </details>
+    <button type="button" class="pf-team-add" id="rarTeamAdd" aria-label="項目窓を追加" title="項目窓を追加"><span aria-hidden="true">＋</span></button>
+    </div>
     <dialog class="pf-dialog" id="rarTeamDialog" aria-labelledby="rarTeamDialogTitle">
       <div class="pf-dialog-top"><h3 id="rarTeamDialogTitle">項目窓</h3><form method="dialog"><button class="pf-action" type="submit">閉じる</button></form></div>
       <p class="note" id="rarTeamMatches" aria-live="polite"></p>
@@ -3735,13 +3748,16 @@ function renderPortfolioTeam(p,rows){
  const slots=portfolioSlots(p);
  grid.innerHTML=slots.map((key,i)=>{
    const label=portfolioCategoryLabels.get(key), count=rows.filter(h=>portfolioCategoryMatches(h,normalizePersonalObject(data[h.no]),key)).length;
-   return '<div class="pf-team-cell"><button type="button" class="pf-team-pick" data-team-pick="'+i+'" aria-label="'+label+' '+count+'頭。項目を変更">'+label+'<strong>'+count+'<small>頭</small></strong></button><button type="button" data-team-remove="'+i+'" class="pf-team-remove" aria-label="'+label+'の項目窓を削除">−</button></div>';
- }).join("")+(slots.length<8?'<button type="button" class="pf-team-add" data-team-add aria-label="項目窓を追加"><strong>＋</strong>項目を追加</button>':"");
+   return '<div class="pf-team-cell"><button type="button" class="pf-team-pick" data-team-pick="'+i+'" aria-label="'+label+' '+count+'頭。項目を変更">'+label+'<strong>'+count+'<small>頭</small></strong></button><button type="button" data-team-remove="'+i+'" class="pf-team-remove" aria-label="'+label+'の項目窓を削除"><span aria-hidden="true">−</span></button></div>';
+ }).join("");
+ const add=document.getElementById("rarTeamAdd");
+ add.disabled=slots.length>=8;
+ add.title=add.disabled?"最大8項目です":"項目窓を追加";
  document.getElementById("rarTeamCount").textContent=slots.length+" / 8項目";
 }
 function bindPortfolioTeam(status){
  const grid=document.getElementById("rarTeamGrid"),dlg=document.getElementById("rarTeamDialog");
- const options=document.getElementById("rarTeamOptions"),matches=document.getElementById("rarTeamMatches");
+ const options=document.getElementById("rarTeamOptions"),matches=document.getElementById("rarTeamMatches"),add=document.getElementById("rarTeamAdd");
  let slot=-1,scope="",opener=null;
  const open=(i,from)=>{
    const p=normalizePersonalObject(state.portfolio),slots=portfolioSlots(p);
@@ -3754,17 +3770,20 @@ function bindPortfolioTeam(status){
    options.innerHTML=portfolioCategories.map(([k,name])=>'<button type="button" data-team-key="'+k+'" aria-pressed="'+(k===current)+'"'+(k!==current&&slots.includes(k)?" disabled":"")+'>'+name+'</button>').join("");
    dlg.showModal();
  };
+ add.addEventListener("click",()=>{
+   document.getElementById("rarTeamDetails").open=true;
+   open(portfolioSlots(normalizePersonalObject(state.portfolio)).length,add);
+ });
  grid.addEventListener("click",e=>{
    const btn=e.target.closest("button");if(!btn)return;
    const p=normalizePersonalObject(state.portfolio),slots=portfolioSlots(p);
-   if(btn.hasAttribute("data-team-add"))return open(slots.length,btn);
    if(btn.hasAttribute("data-team-pick"))return open(Number(btn.dataset.teamPick),btn);
    if(!btn.hasAttribute("data-team-remove"))return;
    const i=Number(btn.dataset.teamRemove);
    if(!setRarPortfolio({...p,teamSlots:slots.filter((_,j)=>j!==i)})){status.textContent="項目窓を保存できませんでした。";return;}
    renderPortfolioTeam(normalizePersonalObject(state.portfolio),portfolioTeamRows());
    status.textContent="項目窓を外しました。馬の見立ては残っています。";
-   (grid.querySelector('[data-team-pick="'+i+'"]')||grid.querySelector("[data-team-add]"))?.focus();
+   (grid.querySelector('[data-team-pick="'+i+'"]')||add)?.focus();
  });
  options.addEventListener("click",e=>{
    const button=e.target.closest("button[data-team-key]"); if(!button)return;
@@ -3778,7 +3797,7 @@ function bindPortfolioTeam(status){
    status.textContent="項目窓を更新しました。";
    grid.querySelector('[data-team-pick="'+slot+'"]')?.focus();
  });
- dlg.addEventListener("close",()=>{if(opener?.isConnected)opener.focus();});
+ dlg.addEventListener("close",()=>{if(opener?.isConnected&&!opener.disabled&&!grid.contains(document.activeElement))opener.focus();});
 }
 
 function rarPortfolioRows(){
