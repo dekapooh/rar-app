@@ -2063,6 +2063,62 @@ header.rar-home-header #rarDatasetSelectors{cursor:auto}
 #portfolio details{margin:8px 0}
 #portfolio .card p{margin:4px 0}
 </style>
+<style>
+/* RAR native portfolio screen: shared palette, panels and mobile bottom navigation. */
+#portfolio{--pf-ink:#123f30;--pf-soft:#f2f7f3;--pf-line:#cedfd5;--pf-muted:#4d675a;--pf-gold:#a66d14}
+#portfolio .pf-intro{margin:0 1px 14px}
+#portfolio .pf-kicker{font-size:11px;font-weight:850;letter-spacing:.16em;color:#527669;margin-bottom:4px}
+#portfolio h1{font-size:clamp(23px,6vw,30px);line-height:1.18;letter-spacing:.01em;color:var(--pf-ink);margin:0 0 5px}
+#portfolio .pf-intro p,#portfolio .pf-help{font-size:12px;color:var(--pf-muted);line-height:1.6;margin:0}
+#portfolio .pf-overview{border-top:3px solid #c9a33e;padding:13px}
+#portfolio .pf-switch{display:grid;grid-template-columns:1fr 1fr;gap:3px;padding:3px;border:1px solid var(--pf-line);border-radius:999px;background:var(--pf-soft);margin-bottom:13px}
+#portfolio .pf-switch button{min-height:38px;border:0;border-radius:999px;background:transparent;color:var(--pf-ink);font:inherit;font-size:12px;font-weight:850;padding:5px}
+#portfolio .pf-switch [aria-pressed=true]{background:#134d3b;color:white}
+#portfolio .pf-section-head,#portfolio .pf-row-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
+#portfolio .pf-section-head h2{font-size:15px;line-height:1.3;margin:0;color:var(--pf-ink)}
+#portfolio .pf-surface-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:8px 0 7px}
+#portfolio .pf-surface{background:var(--pf-soft);border-radius:11px;padding:7px 8px;color:var(--pf-muted);font-size:11px}
+#portfolio .pf-surface strong{color:var(--pf-ink);font-size:19px;font-weight:850;display:block;line-height:1.25}
+#portfolio .pf-surface strong small{font-size:10px;margin-left:2px}
+#portfolio .pf-track{display:flex;border-radius:8px;height:6px;overflow:hidden;background:#e7eeea;margin:9px 0}
+#portfolio .pf-track i:first-child{background:#3f8461}
+#portfolio .pf-track i:nth-child(2){background:#ba8e54}
+#portfolio .pf-track i:nth-child(3){background:#b5c5ba}
+#portfolio .pf-group{margin:16px 0}
+#portfolio .pf-group .pf-section-head{margin:0 1px 6px}
+#portfolio .pf-group .pf-help{margin:0 1px 8px}
+#portfolio .pf-horse{margin:0 0 7px;padding:11px 12px}
+#portfolio .pf-horse[data-star=true]{border-color:#d1a44d}
+#portfolio .pf-row-head{align-items:flex-start}
+#portfolio .pf-heading{min-width:0}
+#portfolio .pf-meta{font-size:10px;font-weight:800;letter-spacing:.035em;color:var(--pf-muted);margin:0 0 3px}
+#portfolio .pf-name{font:inherit;font-size:15px;font-weight:850;line-height:1.3;text-align:left;display:block;max-width:100%;overflow-wrap:anywhere;color:var(--pf-ink);border:0;background:none;padding:2px 0}
+#portfolio .pf-name:hover{text-decoration:underline}
+#portfolio .pf-readout{margin:7px 0 5px;padding:7px 9px;border-radius:9px;background:var(--pf-soft);font-size:12px;color:var(--pf-ink);line-height:1.55}
+#portfolio .pf-readout span,#portfolio .pf-reference span{display:block;font-size:10px;font-weight:800;color:var(--pf-muted)}
+#portfolio .pf-reference{line-height:1.5;color:var(--pf-muted);font-size:11px;margin:0 0 7px}
+#portfolio .pf-reference span{display:inline;margin-right:4px}
+#portfolio .rar-portfolio-actions{display:flex;align-items:center;justify-content:space-between;gap:5px;flex-wrap:wrap;margin:0}
+#portfolio .pf-move{display:flex;gap:4px}
+#portfolio .pf-action{font:inherit;font-size:11px;font-weight:800;min-height:42px;padding:6px 8px;color:var(--pf-ink);background:#fff;border:1px solid var(--pf-line);border-radius:9px;cursor:pointer;white-space:nowrap}
+#portfolio .pf-action:disabled{opacity:.46;cursor:default}
+#portfolio .pf-star{flex:none;border-radius:999px;padding:5px 9px;color:#625333}
+#portfolio .pf-star[aria-pressed=true]{color:#805108;border-color:#d2a548;background:#fff5da}
+#portfolio form:not([hidden]){margin-top:8px;padding:10px;border-radius:11px;background:var(--pf-soft)}
+#portfolio .rar-portfolio-pair{gap:7px;margin:2px 0 9px}
+#portfolio form label,#portfolio form legend{font-size:12px;color:var(--pf-ink);font-weight:800}
+#portfolio form select,#portfolio textarea{padding:6px 8px;background:#fff;border:1px solid var(--pf-line);border-radius:8px;color:var(--pf-ink);min-height:43px}
+#portfolio form select:disabled{color:#66776e;background:#e8eeea}
+#portfolio fieldset{border:0;margin:0;padding:0;min-width:0}
+#portfolio form details{border-top:1px solid var(--pf-line);padding-top:7px;margin-top:3px;font-size:12px}
+#portfolio form details label{margin:7px 0}
+#portfolio form details summary{font-weight:800;cursor:pointer;color:var(--pf-ink);padding:6px 0}
+#portfolio form [data-p-error]:empty,#rarPortfolioStatus:empty{display:none}
+#portfolio form [data-p-error]{color:#9b3222;font-size:12px}
+#portfolio :focus-visible{outline:2px solid #365f4d;outline-offset:3px}
+#portfolio .pf-empty{border-style:dashed;font-size:12px;color:var(--pf-muted);line-height:1.55}
+#portfolio .pf-empty .pf-action{margin-top:7px}
+</style>
 </head>
 <body><div id="offlineBanner" role="status" aria-live="polite" style="display:none;position:sticky;top:0;z-index:9999;padding:7px 12px;text-align:center;font-size:10px;font-weight:900;background:#fff4d6;color:#684f00;border-bottom:1px solid #ead18b">オフラインです。端末に保存済みの機能は利用できます。</div>
 <div id="app">
@@ -2175,13 +2231,15 @@ header.rar-home-header #rarDatasetSelectors{cursor:auto}
   <div id="searchResults"></div>
 </section>
 
+
 <section id="portfolio" class="screen">
-  <div class="section-title">ポートフォリオ</div>
-  <div class="card">
-    <label><input type="checkbox" id="rarPortfolioMode"> 出資済みだけ表示</label>
-    <p id="rarPortfolioSummary" aria-live="polite"></p>
-    <p class="note">選択中の年度・クラブの出資馬と最終候補を表示。集計は自分で入力した馬場適性を使用します。抽優の印は出資申し込みではありません。</p>
-    <p id="rarPortfolioStatus" role="status"></p>
+  <div class="pf-intro"><div class="pf-kicker">MY PORTFOLIO</div><h1>ポートフォリオ</h1><p id="rarPortfolioScope">選択中の年度・クラブ</p></div>
+  <div class="card pf-overview">
+    <div class="pf-switch" role="group" aria-label="集計する馬"><button type="button" id="rarPortfolioAll" aria-pressed="true">最終候補を含む</button><button type="button" id="rarPortfolioOwned" aria-pressed="false">出資済みだけ</button></div>
+    <div class="pf-section-head"><h2>馬場の内訳</h2><span id="rarPortfolioSummary" class="note" aria-live="polite"></span></div>
+    <div id="rarPortfolioDistribution"></div>
+    <p class="pf-help">自分の見立てで集計。RARの評価は参考表示です。</p>
+    <p id="rarPortfolioStatus" class="note" role="status"></p>
   </div>
   <div id="rarPortfolioList"></div>
 </section>
@@ -2628,11 +2686,11 @@ header.rar-home-header #rarDatasetSelectors{cursor:auto}
 </section>
 </main>
 
-<nav class="nav">
-<button data-screen="portfolio"><span aria-hidden="true">▤</span>ポートフォリオ</button>
+<nav class="nav" aria-label="RARのメインメニュー">
+<button data-screen="mypage"><span>♙</span>マイページ</button>
 <button data-screen="ranking"><span>🏆</span>ランキング</button>
 <button data-screen="search"><span>⌕</span>検索</button>
-<button data-screen="mypage"><span>♙</span>マイページ</button>
+<button data-screen="portfolio"><span aria-hidden="true">▤</span>ポートフォリオ</button>
 </nav>
 </div>
 
@@ -3632,18 +3690,23 @@ function setRarPortfolio(next){
  catch{state.portfolio=previous;syncActivePersonalBucket();return false;}
 }
 function renderRarPortfolio(){
- const list=document.getElementById("rarPortfolioList");
- const summary=document.getElementById("rarPortfolioSummary");
- const status=document.getElementById("rarPortfolioStatus");
- if(!list||!summary||!status)return;
+ const get=id=>document.getElementById(id);
+ const list=get("rarPortfolioList"), summary=get("rarPortfolioSummary");
+ if(!list||!summary)return;
  const p=normalizePersonalObject(state.portfolio), data=normalizePersonalObject(p.horses);
  const {owned,candidates}=rarPortfolioRows(), silk=activePersonalDatasetKey.endsWith(":silk");
- const rows=[...owned.map(h=>({h,i:-1})),...(portfolioOwnedOnly?[]:candidates.map((h,i)=>({h,i})))];
+ const rows=portfolioOwnedOnly?owned:[...owned,...candidates];
  const group={turf:0,dirt:0,unset:0};
- for(const {h} of rows){const x=data[h.no]?.surface;group[x==="turf"||x==="dirt"?x:"unset"]++;}
- summary.textContent="出資 "+owned.length+"頭・最終候補 "+candidates.length+"頭 ／ 芝 "+group.turf+"・ダート "+group.dirt+"・未設定 "+group.unset;
- document.getElementById("rarPortfolioMode").checked=portfolioOwnedOnly;
- const rowLabel=(h,o)=>{
+ for(const h of rows){const x=data[h.no]?.surface;group[x==="turf"||x==="dirt"?x:"unset"]++;}
+ const club=document.getElementById("rarClubSelect")?.selectedOptions?.[0]?.textContent?.trim()||(silk?"シルク":"選択中のクラブ");
+ get("rarPortfolioScope").textContent=`${activeRecruitmentYear()??"選択中の"}年度 ｜ ${club}`;
+ get("rarPortfolioAll").setAttribute("aria-pressed",String(!portfolioOwnedOnly));
+ get("rarPortfolioOwned").setAttribute("aria-pressed",String(portfolioOwnedOnly));
+ summary.textContent=`${rows.length}頭`;
+ const labels=[["芝",group.turf],["ダート",group.dirt],["未設定",group.unset]];
+ get("rarPortfolioDistribution").innerHTML='<div class="pf-surface-grid">'+labels.map(([l,n])=>`<div class="pf-surface">${l}<strong>${n}<small>頭</small></strong></div>`).join("")+'</div>'+
+   '<div class="pf-track" aria-hidden="true">'+labels.map(([,n])=>`<i style="width:${rows.length?100*n/rows.length:0}%"></i>`).join("")+'</div>';
+ const rowLabel=o=>{
    const parts=[];
    if(Object.hasOwn(portfolioRanges,o.surface)){
      parts.push(o.surface==="turf"?"芝":"ダート");
@@ -3652,23 +3715,35 @@ function renderRarPortfolio(){
      }
    }
    if(portfolioGrowth.includes(o.growth))parts.push(o.growth);
-   return parts.length?parts.join(" "):"未設定";
+   return parts.length?parts.join(" ／ "):"未設定";
  };
- list.innerHTML=rows.map(({h,i})=>{
-   const no=h.no,o=normalizePersonalObject(data[no]), mark=Number(p.star)===no;
-   const ref=canViewHorseSuitability(no)?[h.distance,h.growth].filter(Boolean).join(" ／ "):"";
-   const button=(act,label,suffix="")=>'<button type="button" class="btn secondary" data-p-action="'+act+'" data-no="'+no+'" '+suffix+'>'+label+'</button>';
-   const edit='<form data-no="'+no+'" hidden><div class="rar-portfolio-pair"><label>馬場適性<select name="surface">'+
+ const card=(h,i)=>{
+   const no=h.no,o=normalizePersonalObject(data[no]), mark=silk&&i>=0&&Number(p.star)===no;
+   const name=effectiveRegisteredName(h)||h.name;
+   const ref=canViewHorseSuitability(no)?[h.distance,h.growth].filter(Boolean).map(escapeHTML).join(" ／ "):"";
+   const price=Number(h.sharePrice)>0?' ・ '+Number(h.sharePrice).toLocaleString("ja-JP",{maximumFractionDigits:2})+'万円/口':"";
+   const button=(act,label,suffix="")=>'<button type="button" class="pf-action'+(act==="star"?" pf-star":"")+'" data-p-action="'+act+'" data-no="'+no+'" '+suffix+'>'+label+'</button>';
+   const memoCount=Object.values(normalizePersonalObject(o.memos)).filter(v=>typeof v==="string"&&v.trim()).length;
+   const edit='<form data-no="'+no+'" id="rar-p-form-'+no+'" hidden><div class="rar-portfolio-pair"><label>馬場適性<select name="surface">'+
      portfolioOption("","未設定",o.surface)+portfolioOption("turf","芝",o.surface)+portfolioOption("dirt","ダート",o.surface)+
      '</select></label><label>成長型<select name="growth">'+portfolioOption("","未設定",o.growth)+portfolioGrowth.map(v=>portfolioOption(v,v,o.growth)).join("")+
-     '</select></label></div><div>距離適性</div><div class="rar-portfolio-pair"><label>下限<select name="min"></select></label><label>上限<select name="max"></select></label></div>'+
-     '<details><summary>各要素の一口メモ</summary>'+portfolioMemos.map((v,j)=>'<label>'+v+'<textarea name="memo-'+j+'" maxlength="160" rows="2">'+escapeHTML(o.memos?.[v]??"")+'</textarea></label>').join("")+
-     '</details><button type="submit" class="btn">保存</button><p role="status" data-p-error></p></form>';
-   return '<article class="card"><div class="note">'+(i<0?"出資馬":"最終候補 "+(i+1)+"位")+'</div><h3>'+escapeHTML(effectiveRegisteredName(h)||h.name)+'</h3><p>自分の見立て： '+escapeHTML(rowLabel(h,o))+'</p>'+
-     (ref?'<p class="note">RAR参考： '+escapeHTML(ref)+'</p>':"")+
-     '<div class="rar-portfolio-actions">'+button("detail","馬の詳細")+button("edit","見立て・メモ")+(i<0?"":button("up","上へ",i===0?"disabled":"")+button("down","下へ",i===candidates.length-1?"disabled":"")+
-     (silk?button("star",mark?"★ 抽優":"☆ 抽優",'aria-pressed="'+mark+'"'):""))+'</div>'+edit+'</article>';
- }).join("")||'<p class="note">この年度・クラブに表示する馬がありません。馬詳細やマイページで出資馬・最終候補に登録してください。</p>';
+     '</select></label></div><fieldset><legend>距離適性</legend><div class="rar-portfolio-pair"><label>下限<select name="min"></select></label><label>上限<select name="max"></select></label></div></fieldset>'+
+     '<details><summary>各要素の一口メモ'+(memoCount?'（'+memoCount+'）':'')+'</summary>'+portfolioMemos.map((v,j)=>'<label>'+v+'<textarea name="memo-'+j+'" maxlength="160" rows="2">'+escapeHTML(o.memos?.[v]??"")+'</textarea></label>').join("")+
+     '</details><div class="rar-portfolio-actions"><button type="submit" class="btn">保存</button>'+button("cancel","キャンセル")+'</div><p role="status" data-p-error></p></form>';
+   return '<article class="card pf-horse" data-star="'+mark+'"><div class="pf-row-head"><div class="pf-heading">'+
+     '<div class="pf-meta">'+(i<0?'出資馬':'希望 '+(i+1)+'位')+' ・ No.'+no+price+'</div>'+
+     '<button type="button" class="pf-name" data-p-action="detail" data-no="'+no+'">'+escapeHTML(name)+'</button></div>'+
+     (i>=0&&silk?button("star",mark?"★ 抽優":"☆ 抽優",'aria-pressed="'+mark+'" aria-label="'+escapeHTML(name)+(mark?'の抽優を外す':'に抽優を付ける')+'"'):"")+
+     '</div><div class="pf-readout"><span>自分の見立て</span><strong>'+escapeHTML(rowLabel(o))+'</strong></div>'+
+     (ref?'<p class="pf-reference"><span>RAR参考</span>'+ref+'</p>':"")+
+     '<div class="rar-portfolio-actions">'+button("edit","見立て・メモ"+(memoCount?" "+memoCount+"件":""),'aria-expanded="false" aria-controls="rar-p-form-'+no+'"')+
+     (i<0?"":'<div class="pf-move">'+button("up","↑ 上へ",(i===0?"disabled ":"")+'aria-label="'+escapeHTML(name)+'を上へ"')+button("down","↓ 下へ",(i===candidates.length-1?"disabled ":"")+'aria-label="'+escapeHTML(name)+'を下へ"')+'</div>')+'</div>'+edit+'</article>';
+ };
+ const section=(title,count,help,body)=>'<section class="pf-group"><div class="pf-section-head"><h2>'+title+'</h2><span class="note">'+count+'頭</span></div>'+(help?'<p class="pf-help">'+help+'</p>':"")+body+'</section>';
+ const empty=(message,id,label)=>'<div class="card pf-empty">'+message+'<br><button type="button" class="pf-action" data-p-action="'+id+'">'+label+'</button></div>';
+ const candidateBody=candidates.length?candidates.map(card).join(""):empty("馬詳細で「最終候補」を付けると、ここに並びます。","search","募集馬を検索");
+ const ownedBody=owned.length?owned.map(h=>card(h,-1)).join(""):empty("この年度・クラブの出資馬はまだ登録されていません。","owned","出資馬の管理を開く");
+ list.innerHTML=(portfolioOwnedOnly?"":section("最終候補",candidates.length,silk?"欲しい順と抽優は別。抽優の印は1頭だけ。実際の申し込みには反映されません。":"矢印で欲しい順に並び替え。",candidateBody))+section("出資馬",owned.length,"",ownedBody);
 }
 function syncRarPortfolioRange(form,min="",max=""){
  const choices=portfolioRanges[form.elements.surface.value]||[];
@@ -3684,16 +3759,19 @@ function bindRarPortfolioUI(){
    if(!document.getElementById("home").classList.contains("active"))goHomeRoot();
  });
  const list=document.getElementById("rarPortfolioList"), status=document.getElementById("rarPortfolioStatus");
- document.getElementById("rarPortfolioMode").addEventListener("change",e=>{portfolioOwnedOnly=e.target.checked;renderRarPortfolio();});
+ for(const [id,only] of [["rarPortfolioAll",false],["rarPortfolioOwned",true]])document.getElementById(id).addEventListener("click",()=>{portfolioOwnedOnly=only;status.textContent="";renderRarPortfolio();});
  list.addEventListener("click",e=>{
    const b=e.target.closest("button[data-p-action]");if(!b)return;
    const no=Number(b.dataset.no), act=b.dataset.pAction;
    const p=normalizePersonalObject(state.portfolio);
    if(act==="detail"){openHorse(no,"portfolio");return;}
+   if(act==="search"){showScreen("search");return;}
+   if(act==="owned"){openMyPageView("invested");return;}
+   if(act==="cancel"){const form=b.closest("form");form.hidden=true;const edit=b.closest("article").querySelector('button[data-p-action="edit"]');edit.setAttribute("aria-expanded","false");edit.focus();return;}
    if(act==="edit"){
      const form=b.closest("article").querySelector("form");
-     const o=normalizePersonalObject(p.horses?.[no]);form.hidden=!form.hidden;
-     if(!form.hidden){syncRarPortfolioRange(form,o.min,o.max);form.elements.surface.focus();}
+     const o=normalizePersonalObject(p.horses?.[no]);form.hidden=!form.hidden;b.setAttribute("aria-expanded",String(!form.hidden));
+     if(!form.hidden){form.reset();form.querySelector("[data-p-error]").textContent="";syncRarPortfolioRange(form,o.min,o.max);form.elements.surface.focus();}
      return;
    }
    const order=rarPortfolioRows().candidates.map(h=>h.no),i=order.indexOf(no);
