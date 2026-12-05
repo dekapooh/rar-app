@@ -38,9 +38,13 @@ function button(parent,label,fn,attrs){const b=add(parent,"button",label);b.type
 function changeRank(i,d){const n=state.order.indexOf(i), j=n+d;if(j<0||j>=state.order.length)return;
  [state.order[n],state.order[j]]=[state.order[j],state.order[n]];render();announce(horses[i].name+"を"+(j+1)+"位に移動");const b=$("up-"+i);(b.disabled?$("down-"+i):b).focus();}
 function toggleStar(i){state.star=state.star===i?null:i;render();announce(state.star===null?"抽優を解除":horses[i].name+"に抽優を設定");$("star-"+i).focus();}
+const distances=[1200,1600,2000,2400,"over2400"];
+function distanceLabel(v){return v==="over2400"?"2400m超":v+"m";}
+function distanceOrder(v){return v==="over2400"?Infinity:Number(v);}
+function formatRange([a,b]){return String(a)===String(b)?distanceLabel(a):distanceLabel(a)+"〜"+distanceLabel(b);}
 function ownLabel(o){
  if(!o)return "自分の見立て：未設定";
- let values=surfaces.filter(s=>o.range[s]?.[0]).map(s=>(s===o.main?"主戦 ":"サブ ")+s+o.range[s].join("〜")+"m");
+ let values=surfaces.filter(s=>o.range[s]?.[0]).map(s=>(s===o.main?"主戦 ":"サブ ")+s+formatRange(o.range[s]));
  return "自分の見立て："+(values.join(" ／ ")||"距離未設定")+[o.style,o.growth].filter(Boolean).map(s=>" ／ "+s).join("");
 }
 function render(){
@@ -76,7 +80,11 @@ function openEdit(id){
   add($("ranges"),"strong",s+"の距離適性");
   const row=add($("ranges"),"div","","fields");
   ["下限","上限"].forEach((label,j)=>{const w=add(row,"label",label);const sel=add(w,"select","");sel.id="range-"+i+"-"+j;sel.setAttribute("aria-label",s+label);
-   sel.add(new Option("未設定",""));for(let d=1000;d<=3600;d+=100)sel.add(new Option(d+"m",String(d)));sel.value=String(o.range[s]?.[j]??"");});
+   const saved=o.range[s]?.[j];
+   sel.add(new Option("未設定",""));
+   for(const d of distances)sel.add(new Option(distanceLabel(d),String(d)));
+   if(Number.isFinite(saved)&&!distances.includes(saved))sel.add(new Option(distanceLabel(saved)+"（以前の入力）",String(saved)));
+   sel.value=String(saved??"");});
  });
  $("notes").replaceChildren();
  kinds.forEach((k,i)=>{const w=add($("notes"),"label",k+"の一口メモ","wide");const t=add(w,"textarea","");t.id="note-"+i;t.rows=1;t.maxLength=160;t.value=o.notes[k]??"";});
@@ -88,8 +96,8 @@ $("form").onsubmit=e=>{
  for(const [i,s] of surfaces.entries()){
   const a=$("range-"+i+"-0").value,b=$("range-"+i+"-1").value;
   if(Boolean(a)!==Boolean(b))return error(s+"の下限と上限を両方選んでください。");
-  if(a&&Number(a)>Number(b))return error(s+"の下限は上限以下にしてください。");
-  if(a)range[s]=[Number(a),Number(b)];
+  if(a&&distanceOrder(a)>distanceOrder(b))return error(s+"の下限は上限以下にしてください。");
+  if(a)range[s]=[a,b].map(v=>v==="over2400"?v:Number(v));
  }
  const configured=Object.keys(range), main=$("main").value||(configured.length===1?configured[0]:"");
  if(main&&!range[main])return error("主戦に選んだ馬場の距離も入力してください。");
