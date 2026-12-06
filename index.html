@@ -3718,38 +3718,41 @@ const portfolioGrowth=["早め","標準","晩成"];
 const portfolioMemos=["馬体","歩様","血統","馬場・距離","成長型","価格・獲得"];
 let portfolioOwnedOnly=false;
 
-const portfolioCategories=[["turf","芝"],["dirt","ダート"],["colt","牡"],["filly","牝"],["colt-classic","牡クラシック"],["filly-classic","牝クラシック"],["turf-sprint","芝短距離"],["turf-mile","芝マイル"],["turf-middle","芝中距離"],["turf-long","芝長距離"],["dirt-sprint","ダート短距離"],["dirt-mile","ダートマイル"],["dirt-middle","ダート中距離"],["dirt-long","ダート長距離"],["age-two","2歳戦"],["older","古馬"]];
+const portfolioCategories=[["turf","芝"],["dirt","ダート"],["colt","牡"],["filly","牝"],["colt-classic","牡クラシック"],["filly-classic","牝クラシック"],["turf-sprint","芝短距離"],["turf-mile","芝マイル"],["turf-middle","芝中距離"],["turf-long","芝長距離"],["dirt-sprint","ダート短距離"],["dirt-mile","ダートマイル"],["dirt-middle","ダート中距離"],["dirt-classic","ダートクラシック"],["age-two","2歳戦"],["older","古馬"]];
 const portfolioCategoryLabels=new Map(portfolioCategories);
 function portfolioSlots(p){
  if(!Array.isArray(p.teamSlots))return ["turf","dirt"];
- return [...new Set(p.teamSlots.filter(key=>portfolioCategoryLabels.has(key)))].slice(0,8);
+ return [...new Set(p.teamSlots.map(key=>key==="dirt-long"?"dirt-classic":key).filter(key=>portfolioCategoryLabels.has(key)))].slice(0,8);
 }
 const portfolioDistanceCategory={
  turf:{"1200":"turf-sprint","1600":"turf-mile","2000":"turf-middle","2400":"turf-middle","2400+":"turf-long"},
- dirt:{"1200":"dirt-sprint","1600":"dirt-mile","2000":"dirt-middle","2000+":"dirt-long"}
+ dirt:{"1200":"dirt-sprint","1600":"dirt-mile","2000":"dirt-middle"}
 };
 function portfolioAutoDistanceTags(o){
  const range=Object.hasOwn(portfolioRanges,o.surface)?portfolioRanges[o.surface]:[];
  const lo=range.indexOf(o.min),hi=range.indexOf(o.max);
  if(lo<0||hi<lo)return [];
- return [...new Set(range.slice(lo,hi+1).map(v=>portfolioDistanceCategory[o.surface][v]))];
+ return [...new Set(range.slice(lo,hi+1).map(v=>portfolioDistanceCategory[o.surface][v]).filter(Boolean))];
 }
 const portfolioClassics={
  "colt-classic":{sex:"male",distances:[2000,2400,3000]},
- "filly-classic":{sex:"female",distances:[1600,2000,2400]}
+ "filly-classic":{sex:"female",distances:[1600,2000,2400]},
+ // One entry per race: Tokyo Derby and Japan Dirt Classic both run at 2000 m.
+ "dirt-classic":{surface:"dirt",distances:[1800,2000,2000]}
 };
 function portfolioClassicMatches(sex,o,rule){
- if(sex!==rule.sex||o.surface!=="turf"||(o.growth!=="早め"&&o.growth!=="標準"))return false;
- const i=portfolioRanges.turf.indexOf(o.min),j=portfolioRanges.turf.indexOf(o.max);
+ const surface=rule.surface??"turf";
+ if((rule.sex&&sex!==rule.sex)||o.surface!==surface||(o.growth!=="早め"&&o.growth!=="標準"))return false;
+ const choices=portfolioRanges[surface],i=choices.indexOf(o.min),j=choices.indexOf(o.max);
  if(i<0||j<i)return false;
- // Within the saved turf choices, "2400+" is a separate band beyond 2400 m.
- const lower=o.min==="2400+"?2401:Number(o.min);
- const upper=o.max==="2400+"?Infinity:Number(o.max);
+ const lower=o.min.endsWith("+")?parseInt(o.min,10)+1:Number(o.min);
+ const upper=o.max.endsWith("+")?Infinity:Number(o.max);
  return rule.distances.filter(m=>lower<=m&&m<=upper).length>=2;
 }
 const portfolioTeamRules={
  "colt-classic":"牡・芝・早めまたは標準。2000／2400／3000mのうち2距離以上（上限「2400m超」は3000mを含む）",
  "filly-classic":"牝・芝・早めまたは標準。1600／2000／2400mのうち2距離以上",
+ "dirt-classic":"ダート・早めまたは標準。羽田盃1800m、東京ダービー2000m、ジャパンダートクラシック2000mのうち2レース以上",
  "age-two":"成長型が早め",
  "older":"成長型が晩成"
 };
