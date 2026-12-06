@@ -2116,10 +2116,6 @@ header.rar-home-header #rarDatasetSelectors{cursor:auto}
 #portfolio .pf-dialog-options button{border:1px solid #c8dcd0;background:#f4f8f5;color:#174634;border-radius:9px;min-height:40px;padding:4px;font-weight:800}
 #portfolio .pf-dialog-options button:disabled{opacity:.38}
 #portfolio .pf-dialog-options button[aria-pressed="true"]{border-color:#b98835;background:#fff2d0;color:#614414}
-#portfolio .pf-team-tags{margin:8px 0;border-color:#dbe8df}
-#portfolio .pf-tags-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}
-#portfolio .pf-tags-grid label{display:flex;align-items:center;gap:5px;min-height:40px;background:#f1f7f3;border:1px solid #d4e4da;border-radius:8px;padding:4px 6px;margin:0;font-size:11px}
-#portfolio .pf-tags-grid input{width:auto;accent-color:#1b674c}
 #portfolio .pf-tag-readout{font-size:11px;color:#375e4b;margin-top:6px}
 #portfolio .pf-tag-readout:empty{display:none}
 #portfolio .pf-group{margin:16px 0}
@@ -2280,13 +2276,13 @@ header.rar-home-header #rarDatasetSelectors{cursor:auto}
     <details class="card pf-team" id="rarTeamDetails" open><summary>チーム編成 <span class="note" id="rarTeamCount"></span></summary>
       <div class="pf-team-intro"><span id="rarPortfolioSummary"></span>を集計。項目窓の名前を押すと入れ替えできます。</div>
       <div class="pf-team-grid" id="rarTeamGrid"></div>
-      <div class="pf-team-foot">芝・ダートと距離別の項目は、自分の見立てから自動集計。牡・牝は登録情報、クラシック・2歳戦などは手動タグから集計します。1頭が複数の項目に入ります。</div>
+      <div class="pf-team-foot">自分の馬場・距離・成長型と、馬の性別から自動集計します。クラシックなどは見立て上の分類で、出走可否を示すものではありません。</div>
     </details>
     <button type="button" class="pf-team-add" id="rarTeamAdd" aria-label="項目窓を追加" title="項目窓を追加"><span aria-hidden="true">＋</span></button>
     </div>
     <dialog class="pf-dialog" id="rarTeamDialog" aria-labelledby="rarTeamDialogTitle">
       <div class="pf-dialog-top"><h3 id="rarTeamDialogTitle">項目窓</h3><form method="dialog"><button class="pf-action" type="submit">閉じる</button></form></div>
-      <p class="note" id="rarTeamMatches" aria-live="polite"></p>
+      <p class="note" id="rarTeamRule" hidden></p><p class="note" id="rarTeamMatches" aria-live="polite"></p>
       <div id="rarTeamOptions" class="pf-dialog-options"></div>
     </dialog>
     <p class="pf-help">自分の見立てで集計。RARの評価は参考表示です。</p>
@@ -3724,14 +3720,9 @@ let portfolioOwnedOnly=false;
 
 const portfolioCategories=[["turf","芝"],["dirt","ダート"],["colt","牡"],["filly","牝"],["colt-classic","牡クラシック"],["filly-classic","牝クラシック"],["turf-sprint","芝短距離"],["turf-mile","芝マイル"],["turf-middle","芝中距離"],["turf-long","芝長距離"],["dirt-sprint","ダート短距離"],["dirt-mile","ダートマイル"],["dirt-middle","ダート中距離"],["dirt-long","ダート長距離"],["age-two","2歳戦"],["older","古馬"]];
 const portfolioCategoryLabels=new Map(portfolioCategories);
-const portfolioManualCategories=portfolioCategories.slice(4);
-const portfolioManualKeys=new Set(portfolioManualCategories.map(([key])=>key));
 function portfolioSlots(p){
  if(!Array.isArray(p.teamSlots))return ["turf","dirt"];
  return [...new Set(p.teamSlots.filter(key=>portfolioCategoryLabels.has(key)))].slice(0,8);
-}
-function portfolioTags(o){
- return Array.isArray(o.tags)?[...new Set(o.tags.filter(key=>portfolioManualKeys.has(key)))]:[];
 }
 const portfolioDistanceCategory={
  turf:{"1200":"turf-sprint","1600":"turf-mile","2000":"turf-middle","2400":"turf-middle","2400+":"turf-long"},
@@ -3743,11 +3734,26 @@ function portfolioAutoDistanceTags(o){
  if(lo<0||hi<lo)return [];
  return [...new Set(range.slice(lo,hi+1).map(v=>portfolioDistanceCategory[o.surface][v]))];
 }
+const portfolioTeamRules={
+ "colt-classic":"牡・芝・2000mまたは2400mを含み、成長型が早めまたは標準",
+ "filly-classic":"牝・芝・1600m、2000mまたは2400mを含み、成長型が早めまたは標準",
+ "age-two":"成長型が早め",
+ "older":"成長型が晩成"
+};
 function portfolioCategoryMatches(h,o,key){
  if(key==="turf"||key==="dirt")return o.surface===key;
- if(key==="colt")return h.sex==="牡馬"||sexKind(h.sex)==="male";
- if(key==="filly")return sexKind(h.sex)==="female";
- return portfolioAutoDistanceTags(o).includes(key)||portfolioTags(o).includes(key);
+ const sex=String(h.sex??"").trim()==="牡馬"?"male":sexKind(h.sex);
+ if(key==="colt")return sex==="male";
+ if(key==="filly")return sex==="female";
+ if(key==="age-two")return o.growth==="早め";
+ if(key==="older")return o.growth==="晩成";
+ const distances=portfolioAutoDistanceTags(o);
+ if(key==="colt-classic"||key==="filly-classic"){
+   if(o.growth!=="早め"&&o.growth!=="標準")return false;
+   if(key==="colt-classic")return sex==="male"&&distances.includes("turf-middle");
+   return sex==="female"&&(distances.includes("turf-mile")||distances.includes("turf-middle"));
+ }
+ return distances.includes(key);
 }
 function portfolioTeamRows(){
  const {owned,candidates}=rarPortfolioRows();
@@ -3776,6 +3782,9 @@ function bindPortfolioTeam(status){
    const current=slots[i],label=portfolioCategoryLabels.get(current);
    document.getElementById("rarTeamDialogTitle").textContent=label?label+"の項目窓":"項目窓を追加";
    const names=label?portfolioTeamRows().filter(h=>portfolioCategoryMatches(h,normalizePersonalObject(p.horses?.[h.no]),current)).map(h=>effectiveRegisteredName(h)||h.name):[];
+   const rule=document.getElementById("rarTeamRule");
+   rule.textContent=portfolioTeamRules[current]?"集計条件： "+portfolioTeamRules[current]:"";
+   rule.hidden=!rule.textContent;
    matches.textContent=label?(names.length?"該当馬： "+names.join("、"):"該当する馬はまだいません。"):"";
    options.innerHTML=portfolioCategories.map(([k,name])=>'<button type="button" data-team-key="'+k+'" aria-pressed="'+(k===current)+'"'+(k!==current&&slots.includes(k)?" disabled":"")+'>'+name+'</button>').join("");
    dlg.showModal();
@@ -3867,8 +3876,7 @@ function renderRarPortfolio(){
    const edit='<form data-no="'+no+'" id="rar-p-form-'+no+'" hidden><div class="rar-portfolio-pair"><label>馬場適性<select name="surface">'+
      portfolioOption("","未設定",o.surface)+portfolioOption("turf","芝",o.surface)+portfolioOption("dirt","ダート",o.surface)+
      '</select></label><label>成長型<select name="growth">'+portfolioOption("","未設定",o.growth)+portfolioGrowth.map(v=>portfolioOption(v,v,o.growth)).join("")+
-     '</select></label></div><fieldset><legend>距離適性</legend><p class="pf-help">保存すると、選んだ範囲の距離カテゴリがチーム編成に自動で入ります。</p><div class="rar-portfolio-pair"><label>下限<select name="min"></select></label><label>上限<select name="max"></select></label></div></fieldset>'+
-     '<fieldset class="pf-team-tags"><legend>手動で追加する路線タグ（複数可）</legend><div class="pf-tags-grid">'+portfolioManualCategories.map(([key,label])=>'<label><input type="checkbox" name="team-tag" value="'+key+'"'+(portfolioTags(o).includes(key)?' checked':'')+'>'+label+'</label>').join("")+'</div></fieldset>'+
+     '</select></label></div><fieldset><legend>距離適性</legend><p class="pf-help">保存すると、見立てがチーム編成に自動で反映されます。</p><div class="rar-portfolio-pair"><label>下限<select name="min"></select></label><label>上限<select name="max"></select></label></div></fieldset>'+
      '<details><summary>各要素の一口メモ'+(memoCount?'（'+memoCount+'）':'')+'</summary>'+portfolioMemos.map((v,j)=>'<label>'+v+'<textarea name="memo-'+j+'" maxlength="160" rows="2">'+escapeHTML(o.memos?.[v]??"")+'</textarea></label>').join("")+
      '</details><div class="rar-portfolio-actions"><button type="submit" class="btn">保存</button>'+button("cancel","キャンセル")+'</div><p role="status" data-p-error></p></form>';
    return '<article class="card pf-horse" data-star="'+mark+'"><div class="pf-row-head"><div class="pf-heading">'+
@@ -3876,7 +3884,7 @@ function renderRarPortfolio(){
      '<button type="button" class="pf-name" data-p-action="detail" data-no="'+no+'">'+escapeHTML(name)+'</button></div>'+
      (i>=0&&silk?button("star",mark?"★ 抽優":"☆ 抽優",'aria-pressed="'+mark+'" aria-label="'+escapeHTML(name)+(mark?'の抽優を外す':'に抽優を付ける')+'"'):"")+
      '</div><div class="pf-readout"><span>自分の見立て</span><strong>'+escapeHTML(rowLabel(o))+'</strong></div>'+
-     '<p class="pf-tag-readout">'+[...new Set([...portfolioAutoDistanceTags(o),...portfolioTags(o)])].map(key=>portfolioCategoryLabels.get(key)).join(" ・ ")+'</p>'+
+     '<p class="pf-tag-readout">'+portfolioCategories.slice(4).filter(([key])=>portfolioCategoryMatches(h,o,key)).map(([,label])=>label).join(" ・ ")+'</p>'+
      (ref?'<p class="pf-reference"><span>RAR参考</span>'+ref+'</p>':"")+
      '<div class="rar-portfolio-actions">'+button("edit","見立て・メモ"+(memoCount?" "+memoCount+"件":""),'aria-expanded="false" aria-controls="rar-p-form-'+no+'"')+
      (i<0?"":'<div class="pf-move">'+button("up","↑ 上へ",(i===0?"disabled ":"")+'aria-label="'+escapeHTML(name)+'を上へ"')+button("down","↓ 下へ",(i===candidates.length-1?"disabled ":"")+'aria-label="'+escapeHTML(name)+'を下へ"')+'</div>')+'</div>'+edit+'</article>';
@@ -3941,8 +3949,7 @@ function bindRarPortfolioUI(){
      error.textContent="下限・上限を両方選び、下限を上限以下にしてください。";return;
    }
    const memos=Object.fromEntries(portfolioMemos.map((k,i)=>[k,form.elements["memo-"+i].value.trim().slice(0,160)]));
-   const tags=[...form.querySelectorAll('input[name="team-tag"]:checked')].map(el=>el.value).filter(key=>portfolioManualKeys.has(key));
-   if(!setRarPortfolio({...p,horses:{...normalizePersonalObject(p.horses),[no]:{...normalizePersonalObject(p.horses?.[no]),surface,growth,min,max,memos,tags}}})){
+   if(!setRarPortfolio({...p,horses:{...normalizePersonalObject(p.horses),[no]:{...normalizePersonalObject(p.horses?.[no]),surface,growth,min,max,memos}}})){
      error.textContent="この端末に保存できませんでした。";return;
    }
    renderRarPortfolio();status.textContent="見立てを保存しました。";
