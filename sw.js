@@ -1,4 +1,4 @@
-const CACHE_NAME="rar-rc71-portfolio-team-20261206-v74";
+const CACHE_NAME="rar-rc71-portfolio-team-20261206-v75";
 const APP_SHELL=[
   "./","./index.html","./manifest.webmanifest","./icon-192.png","./icon-512.png","./hero-rc65.png","./brand-horse-rc65.png","./system-master-sync.js","./system-master-sync-career-v6.js?v=recruitment-20261129","./assets/header-silks/silk.webp","./assets/header-silks/tokyo-tc.webp","./assets/header-silks/carrot.webp"
 ];

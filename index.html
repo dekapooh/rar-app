@@ -3734,9 +3734,22 @@ function portfolioAutoDistanceTags(o){
  if(lo<0||hi<lo)return [];
  return [...new Set(range.slice(lo,hi+1).map(v=>portfolioDistanceCategory[o.surface][v]))];
 }
+const portfolioClassics={
+ "colt-classic":{sex:"male",distances:[2000,2400,3000]},
+ "filly-classic":{sex:"female",distances:[1600,2000,2400]}
+};
+function portfolioClassicMatches(sex,o,rule){
+ if(sex!==rule.sex||o.surface!=="turf"||(o.growth!=="早め"&&o.growth!=="標準"))return false;
+ const i=portfolioRanges.turf.indexOf(o.min),j=portfolioRanges.turf.indexOf(o.max);
+ if(i<0||j<i)return false;
+ // Within the saved turf choices, "2400+" is a separate band beyond 2400 m.
+ const lower=o.min==="2400+"?2401:Number(o.min);
+ const upper=o.max==="2400+"?Infinity:Number(o.max);
+ return rule.distances.filter(m=>lower<=m&&m<=upper).length>=2;
+}
 const portfolioTeamRules={
- "colt-classic":"牡・芝・2000mまたは2400mを含み、成長型が早めまたは標準",
- "filly-classic":"牝・芝・1600m、2000mまたは2400mを含み、成長型が早めまたは標準",
+ "colt-classic":"牡・芝・早めまたは標準。2000／2400／3000mのうち2距離以上（上限「2400m超」は3000mを含む）",
+ "filly-classic":"牝・芝・早めまたは標準。1600／2000／2400mのうち2距離以上",
  "age-two":"成長型が早め",
  "older":"成長型が晩成"
 };
@@ -3747,13 +3760,8 @@ function portfolioCategoryMatches(h,o,key){
  if(key==="filly")return sex==="female";
  if(key==="age-two")return o.growth==="早め";
  if(key==="older")return o.growth==="晩成";
- const distances=portfolioAutoDistanceTags(o);
- if(key==="colt-classic"||key==="filly-classic"){
-   if(o.growth!=="早め"&&o.growth!=="標準")return false;
-   if(key==="colt-classic")return sex==="male"&&distances.includes("turf-middle");
-   return sex==="female"&&(distances.includes("turf-mile")||distances.includes("turf-middle"));
- }
- return distances.includes(key);
+ if(Object.hasOwn(portfolioClassics,key))return portfolioClassicMatches(sex,o,portfolioClassics[key]);
+ return portfolioAutoDistanceTags(o).includes(key);
 }
 function portfolioTeamRows(){
  const {owned,candidates}=rarPortfolioRows();
