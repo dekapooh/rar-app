@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ja">
+<html lang="ja" class="rar-public-copy">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -9,7 +9,8 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<title>RAR App β Prototype Ver.0.1</title>
+<title>RAR Public Beta</title>
+<meta property="og:title" content="RAR Public Beta">
 <style>
 :root{--navy:#0f2f57;--blue:#1e5b9f;--pale:#eef5fb;--gold:#d8a526;--green:#2a9461;--text:#172033;--muted:#6b778c;--line:#dbe4ee;}
 *{box-sizing:border-box} body{margin:0;background:#f4f7fb;color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Noto Sans JP",sans-serif}
@@ -1634,6 +1635,20 @@ main{padding-top:84px}
     padding:6px 14px 0!important;
   }
 }
+
+/* Public launch copy only; scoring and access rules remain unchanged. */
+.rar-public-label{display:none}
+.rar-public-copy .rar-public-label{display:inline-block}
+.rar-public-copy .rar-home-status{display:block;margin-bottom:8px}
+.rar-public-copy .rar-internal-label,
+.rar-public-copy #currentPlanName,.rar-public-copy #betaPlanSelect,
+.rar-public-copy #betaTestCard,.rar-public-copy #betaStatusCard,.rar-public-copy #planSpecCard,
+.rar-public-copy #diagBilling,.rar-public-copy #premiumSmallOfficial .plan-badge{display:none!important}
+.feedback-card{background:linear-gradient(145deg,#fff,#f9fcfa);border-color:#d9e6df}
+.feedback-card-head{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
+.feedback-card-copy{margin-top:7px;font-size:11px;line-height:1.65;color:#52665c}
+.feedback-form-btn{display:flex;align-items:center;justify-content:center;margin-top:10px;padding:11px 12px;border-radius:12px;background:#0f4a35;color:#fff;text-decoration:none;font-size:12px;font-weight:800}
+
 </style>
 <style>
 .career-sim{margin-top:10px;padding-top:9px;border-top:1px solid #e4ebe7}
@@ -2159,6 +2174,7 @@ header.rar-home-header #rarDatasetSelectors{cursor:auto}
 <header class="rar-home-header"><button class="brand" id="rarHomeBrand" type="button" aria-label="RAR ホームへ戻る">RAR</button><div class="sub">Racehorse Analysis Rating｜β Ver.1.0 RC64</div></header>
 <main>
 <section id="home" class="screen active">
+<div class="rar-public-label rar-home-status"><span class="plan-badge">無料公開中！</span></div>
 <div class="hero home-hero-natural">
       <div class="eyebrow">RAR β Ver.1.0 RC64 · Racehorse Analysis Rating</div>
       <div class="home-kicker">自由に　シンプルに</div>
@@ -2261,7 +2277,7 @@ header.rar-home-header #rarDatasetSelectors{cursor:auto}
 
   <div id="searchActive" class="search-active"></div>
   <div id="searchMeta" class="search-meta"></div>
-  <div class="note" id="searchPlanNote">検索対象は現在datasetの全募集馬。募集馬名・No.・父・母に加え、性別・芝/ダート・一口価格で絞り込めます。評価点の表示範囲は契約プランに準拠します。</div>
+  <div class="note" id="searchPlanNote">検索対象は現在datasetの全募集馬。募集馬名・No.・父・母に加え、性別・芝/ダート・一口価格で絞り込めます。</div>
   <div id="searchResults"></div>
 </section>
 
@@ -2292,12 +2308,12 @@ header.rar-home-header #rarDatasetSelectors{cursor:auto}
 </section>
 <section id="mypage" class="screen">
   <div class="section-title">マイページ</div>
-  <div class="plan-card"><span class="plan-badge">BETA ACCESS</span> <b id="currentPlanName">PREMIUM</b>
+  <div class="plan-card"><span class="plan-badge rar-public-label">無料公開中！</span> <span class="plan-badge rar-internal-label">BETA ACCESS</span> <b id="currentPlanName">PREMIUM</b>
   <select id="betaPlanSelect" class="search-filter" style="margin-left:8px;max-width:135px">
     <option value="free">FREE</option><option value="light">LIGHT</option>
     <option value="standard">STANDARD</option><option value="premium" selected>PREMIUM</option>
   </select><div class="note" style="margin-top:3px">Build: β Ver.1.0 RC64</div>
-  <div class="note" style="margin-top:4px">β版は全機能開放。正式版はFREE＝Official TOP10内、LIGHT＝Official TOP30内でカスタム、STANDARD以上＝全募集馬</div>
+  <div class="note rar-internal-label" style="margin-top:4px">管理者確認モード：FREE / LIGHT / STANDARD / PREMIUM の表示・挙動を切り替えて確認できます。</div>
   <div class="mypage-storage-note">保存先：この端末</div> <div class="mypage-storage-note">PWA更新：自動確認</div> <div class="mypage-storage-note" id="datasetQaNote">DATA QA：dataset確認中</div></div>
   <div class="kpis" style="grid-template-columns:repeat(3,1fr);grid-auto-rows:1fr">
     <div class="kpi active" data-myview="favorites"><b id="favCount">0</b><span>お気に</span></div>
@@ -2437,9 +2453,24 @@ header.rar-home-header #rarDatasetSelectors{cursor:auto}
     <div class="note" style="margin-top:8px">現β版のPersonalデータは端末内保存を基本とします。将来、ログイン同期・クラウド保存・分析サービス等を導入する場合は、実際のデータ取扱いに合わせてプライバシーポリシーを更新します。</div>
   </details>
   <details class="public-info-details" style="margin-top:10px">
-    <summary><b>利用規約・お問い合わせ</b></summary>
-    <div class="note" style="margin-top:8px">正式公開前に運営者情報・問い合わせ先・利用規約・料金条件を確定し、この画面から確認できるようにします。</div>
+    <summary><b>RAR Public Beta 利用条件</b></summary>
+    <div class="note" style="margin-top:8px;line-height:1.7">
+      RAR Public Betaは正式公開前の試用版です。現在、無料公開中です。アカウント登録・ログイン・招待コードは不要です。<br><br>
+      β版のため、不具合・表示崩れ・予期しない動作が発生する場合があります。機能・仕様・表示内容は予告なく変更される場合があります。<br><br>
+      RARの評価・順位・分析内容は、将来の競走成績、賞金、出資成果を保証するものではありません。最終的な出資判断は利用者ご自身で行ってください。<br><br>
+      Personal Point・お気に入り・メモ等のPersonalデータは現在この端末内に保存されます。端末変更、ブラウザデータ削除、アプリ削除等によりデータが失われる可能性があります。必要に応じてバックアップ機能をご利用ください。<br><br>
+      正式版へのデータ引き継ぎは現時点では保証していません。Public Betaの終了時期および正式版の公開時期は未定です。
+    </div>
   </details>
+  <details class="public-info-details" style="margin-top:10px">
+    <summary><b>お問い合わせ</b></summary>
+    <div class="note" style="margin-top:8px;line-height:1.7">不具合・表示の問題・使いにくい点・改善要望・その他Public Betaに関するお問い合わせは、下の「お問い合わせ・不具合・改善要望」から専用フォームへお送りください。</div>
+  </details>
+</div>
+<div class="card feedback-card" id="publicBetaFeedbackCard">
+  <div class="feedback-card-head"><div><h3 style="margin:0">お問い合わせ・不具合・改善要望</h3><div class="note" style="margin-top:3px">RAR Public Beta フィードバック</div></div><span class="local-save-badge">FEEDBACK</span></div>
+  <div class="feedback-card-copy">不具合・表示の問題・使いにくい点・改善してほしい点・その他Public Betaに関するお問い合わせがありましたら、専用フォームからお知らせください。</div>
+  <a class="feedback-form-btn" href="https://forms.gle/hPBRuoabfCfbDczq5" target="_blank" rel="noopener noreferrer">お問い合わせ・不具合・改善要望を送る</a>
 </div>
 <div class="card" id="recoveryGuideCard">
   <details class="backup-help">
@@ -2513,7 +2544,7 @@ header.rar-home-header #rarDatasetSelectors{cursor:auto}
         <span class="backup-help-code">RAR_backup</span> と検索してください。<br><br>
         <b>ファイル名の例</b><br>
         <span class="backup-help-code">RAR_backup_20260825_1119.json</span><br><br>
-        ※RARのPersonalデータのみを復元します。Officialデータと契約プランは変更しません。
+        ※RARのPersonalデータのみを復元します。Officialデータは変更しません。
       </div>
     </details>
   </div>
@@ -2695,12 +2726,12 @@ header.rar-home-header #rarDatasetSelectors{cursor:auto}
       <p class="note">現在の点数・賞金に対応する計算経路です。上の個体別原記録とは分けて表示します。</p>
       <div id="legacySuitabilityReferenceBody" class="note"></div>
     </details>
-    <div id="dFitLock" class="detail-access-lock" style="display:none">🔒 この機能は現在のプランではご利用いただけません。</div>
+    <div id="dFitLock" class="detail-access-lock" style="display:none">🔒 この機能は現在ご利用いただけません。</div>
   </div>
   <div class="card" id="detailCommentCard">
     <h3>ひとことコメント</h3>
     <div id="dComment" class="detail-text"></div>
-    <div id="dCommentLock" class="detail-access-lock" style="display:none">🔒 この機能は現在のプランではご利用いただけません。</div>
+    <div id="dCommentLock" class="detail-access-lock" style="display:none">🔒 この機能は現在ご利用いただけません。</div>
   </div>
   <div class="card" id="investmentCard">
     <div class="investment-head">
@@ -2720,7 +2751,7 @@ header.rar-home-header #rarDatasetSelectors{cursor:auto}
       </div>
     </div>
     <div class="note investment-note">出資馬は生年ごとにマイページへ保存。正式馬名は後から変更できます。</div>
-    <div id="dInvestmentLock" class="detail-access-lock" style="display:none">🔒 この機能は現在のプランではご利用いただけません。</div>
+    <div id="dInvestmentLock" class="detail-access-lock" style="display:none">🔒 この機能は現在ご利用いただけません。</div>
   </div>
   <div class="card" id="detailMemoCard">
     <h3>Personal Memo <span class="badge green">非公開</span></h3>
@@ -3391,7 +3422,7 @@ function syncPlanLocks(){
    surface.disabled=!surfaceAllowed;
    if(!surfaceAllowed)surface.value="";
    surface.closest(".search-filter")?.classList.toggle("locked-control",!surfaceAllowed);
-   surface.title=surfaceAllowed?"芝／ダート適性で絞り込み":"この機能は現在のプランではご利用いただけません。";
+   surface.title=surfaceAllowed?"芝／ダート適性で絞り込み":"この機能は現在ご利用いただけません。";
  }
  const cmp=document.getElementById("compareFavoritesBtn");
  if(cmp){
@@ -3400,7 +3431,7 @@ function syncPlanLocks(){
    cmp.disabled=compareLocked;
    cmp.classList.toggle("locked-control",compareLocked);
    cmp.setAttribute("aria-disabled",compareLocked?"true":"false");
-   cmp.title=!rules.canFavoriteFilter?"この機能は現在のプランではご利用いただけません。":(favCount===0?"比較できるお気に入り馬がありません":"お気に入り馬を比較");
+   cmp.title=!rules.canFavoriteFilter?"この機能は現在ご利用いただけません。":(favCount===0?"比較できるお気に入り馬がありません":"お気に入り馬を比較");
  }
  const p=document.getElementById("currentPlanName");
  if(p) p.textContent=planName();
@@ -3560,7 +3591,7 @@ function toggleFinalist(no){
  syncPlanLocks();
 }
 function openFavoriteCompare(){
- if(!planRules().canFavoriteFilter){alert("🔒 この機能は現在のプランではご利用いただけません。");return;}
+ if(!planRules().canFavoriteFilter){alert("🔒 この機能は現在ご利用いただけません。");return;}
  previousScreen="ranking";
  renderFavoriteCompare();
  showScreen("compare");
@@ -4027,8 +4058,8 @@ function renderSearch(){
 
  const searchPlanNote=document.getElementById("searchPlanNote");
  if(searchPlanNote)searchPlanNote.textContent=state.plan==="free"
-   ?`検索対象は全${HORSES.length}頭。FREEでは芝／ダート適性フィルターは利用できません。評価点の表示範囲は契約プランに準拠します。`
-   :`検索対象は全${HORSES.length}頭。募集馬名・No.・父・母に加え、性別・芝/ダート・一口価格で絞り込めます。評価点の表示範囲は契約プランに準拠します。`;
+   ?`検索対象は全${HORSES.length}頭。芝／ダート適性フィルターは利用できません。`
+   :`検索対象は全${HORSES.length}頭。募集馬名・No.・父・母に加え、性別・芝/ダート・一口価格で絞り込めます。`;
  document.getElementById("searchMeta").textContent=`${xs.length}頭表示`;
  document.getElementById("searchResults").innerHTML=xs.map(h=>`<div class="search-result" onclick="openHorse(${h.no},'search')">
    <div class="ranknum">${h.no}</div>
@@ -4526,7 +4557,7 @@ function openHorse(no,from,options={}){
  renderScenarioSelectors();
  const oan=document.getElementById("officialAccessNote");
  if(canOfficial && !planRules().canCategoryScores){oan.style.display="inline-block";oan.textContent="総合のみ";oan.classList.add("compact-note");}
- else if(!canOfficial){oan.style.display="inline-block";oan.textContent="🔒 この機能は現在のプランではご利用いただけません。";oan.classList.remove("compact-note");}
+ else if(!canOfficial){oan.style.display="inline-block";oan.textContent="🔒 この機能は現在ご利用いただけません。";oan.classList.remove("compact-note");}
  else {oan.style.display="none";oan.textContent="";oan.classList.remove("compact-note");}
  renderHorseSuitability(currentHorse);
 
@@ -4684,7 +4715,7 @@ function syncInvestmentUI(){
  if(status)status.textContent=invested?"マイページの出資馬に保存済み":"チェックすると出資馬として保存";
  if(nameInput){
    nameInput.disabled=!allowed || !invested;
-   nameInput.placeholder=!allowed?"契約プラン対象外":(invested?"正式馬名を登録":"出資確定後に登録できます");
+   nameInput.placeholder=!allowed?"現在利用不可":(invested?"正式馬名を登録":"出資確定後に登録できます");
  }
  const manualName=String((state.registeredNames||{})[no]||"").trim();
  const officialName=datasetRegisteredName(currentHorse);
@@ -4698,7 +4729,7 @@ function syncInvestmentUI(){
 }
 function saveRegisteredName(){
  if(!currentHorse)return;
- if(!canUseHorseManagedFeatures(currentHorse.no)){alert("🔒 この機能は現在のプランではご利用いただけません。");return;}
+ if(!canUseHorseManagedFeatures(currentHorse.no)){alert("🔒 この機能は現在ご利用いただけません。");return;}
  const no=currentHorse.no;
  const el=document.getElementById("dRegisteredName");
  if(!el)return;
@@ -4876,7 +4907,7 @@ document.querySelectorAll(".base-filter").forEach(x=>x.addEventListener("change"
 }));
 document.getElementById("dInvested").addEventListener("change",e=>{
  if(!currentHorse)return;
- if(!canUseHorseManagedFeatures(currentHorse.no)){e.target.checked=false;alert("🔒 この機能は現在のプランではご利用いただけません。");return;}
+ if(!canUseHorseManagedFeatures(currentHorse.no)){e.target.checked=false;alert("🔒 この機能は現在ご利用いただけません。");return;}
  const no=currentHorse.no;
  if(e.target.checked){
    state.invested[no]=true;
