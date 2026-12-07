@@ -475,11 +475,12 @@
       .rar-version-title{font-weight:800;color:var(--rar-header-meta)}
       .rar-version-value{font-weight:850;color:var(--rar-header-meta)}
 
-      .rar-update-history{display:grid;gap:7px;margin-top:7px}
+      .rar-update-latest{display:block}
+      .rar-update-history{display:grid;gap:0;margin-top:3px;border-top:1px solid #e5ece8}
       .rar-update-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;padding:7px 0;border-bottom:1px solid #e5ece8}
       .rar-update-row:last-child{border-bottom:0}
-      .rar-update-name{font-size:12px;font-weight:900;color:#173d30}
-      .rar-update-meta{font-size:9.5px;color:#6f7f77;margin-top:2px}
+      .rar-update-name{display:block;font-size:12px;font-weight:900;color:#173d30}
+      .rar-update-meta{display:block;font-size:9.5px;color:#6f7f77;margin-top:2px}
       .rar-update-date{font-size:10px;font-weight:850;color:#315d4c;white-space:nowrap}
 
       @media(max-width:390px){
@@ -627,21 +628,45 @@
       const titles = [...home.querySelectorAll('.home-section-title')];
       const updateTitle = titles.find(el => String(el.textContent || '').includes('更新情報'));
       if (!updateTitle) return;
-      card = document.createElement('div');
+      card = document.createElement('details');
       card.id = 'rarDatasetUpdateHistory';
-      card.className = 'topic-card';
-      card.innerHTML = '<div class="topic-meta">DATASET UPDATE</div><b>RARデータ更新履歴</b><div class="rar-update-history"></div>';
+      card.className = 'topic-card topic-fold';
+      card.innerHTML = '<summary><span class="topic-heading"><b>RARデータ更新履歴</b><span class="topic-meta">DATASET UPDATE</span></span><span class="rar-update-latest"></span></summary>';
       updateTitle.insertAdjacentElement('afterend', card);
     }
     const rows = [...availableDatasets]
-      .filter(d => d.transferred_at)
-      .sort((x, y) => new Date(y.transferred_at).getTime() - new Date(x.transferred_at).getTime());
-    const wrap = card.querySelector('.rar-update-history');
-    wrap.innerHTML = rows.length ? rows.map(d => `
-      <div class="rar-update-row">
-        <div><div class="rar-update-name">${d.season_year} ${d.club_name}</div><div class="rar-update-meta">${Number(d.record_count || 0)}頭｜${d.dataset_key}</div></div>
-        <div class="rar-update-date">${formatTokyo(d.transferred_at)}</div>
-      </div>`).join('') : '<div class="rar-update-meta">更新履歴を取得中…</div>';
+      .filter(d => Number.isFinite(Date.parse(d.transferred_at)))
+      .sort((x, y) => Date.parse(y.transferred_at) - Date.parse(x.transferred_at));
+    const part = (className, value) => {
+      const el = document.createElement('span');
+      el.className = className;
+      if (value !== undefined) el.textContent = value;
+      return el;
+    };
+    const renderRow = d => {
+      const row = part('rar-update-row');
+      const identity = part('rar-update-identity');
+      identity.append(
+        part('rar-update-name', `${d.season_year} ${d.club_name}`),
+        part('rar-update-meta', `${Number(d.record_count || 0)}頭｜${d.dataset_key}`)
+      );
+      row.append(identity, part('rar-update-date', formatTokyo(d.transferred_at)));
+      return row;
+    };
+    const latest = card.querySelector('.rar-update-latest');
+    latest.replaceChildren(rows.length ? renderRow(rows[0]) : part('rar-update-meta', '更新履歴を取得中…'));
+    let history = card.querySelector('.rar-update-history');
+    if (rows.length > 1) {
+      if (!history) {
+        history = document.createElement('div');
+        history.className = 'rar-update-history';
+        card.append(history);
+      }
+      history.replaceChildren(...rows.slice(1).map(renderRow));
+    } else {
+      history?.remove();
+      card.open = false;
+    }
   }
 
   function updateDatasetCatalog(data) {

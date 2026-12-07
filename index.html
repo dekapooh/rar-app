@@ -354,6 +354,19 @@ main{padding-top:84px}
   padding:13px 14px;
 }
 .topic-card .topic-meta{color:#259568;font-weight:800}
+.topic-fold{padding:10px 13px;}
+.topic-fold[hidden]{display:none!important;}
+.topic-fold>summary{display:block;list-style:none;cursor:pointer;}
+.topic-fold>summary::-webkit-details-marker{display:none;}
+.topic-fold>summary:focus-visible{outline:2px solid #259568;outline-offset:4px;border-radius:3px;}
+.topic-heading{display:flex;align-items:baseline;justify-content:space-between;gap:6px 10px;min-height:24px;}
+.topic-heading>b{min-width:0;color:#26322d;font-size:13px;line-height:1.4;overflow-wrap:anywhere;}
+.topic-heading .topic-meta{display:inline-flex;align-items:center;justify-content:flex-end;flex:0 0 auto;gap:6px;margin:0;text-align:right;white-space:nowrap;font-size:9px;line-height:1.3;}
+.topic-heading .topic-meta::before{content:"";width:5px;height:5px;flex:0 0 5px;border-right:1.5px solid currentColor;border-bottom:1.5px solid currentColor;transform:translateY(-1px) rotate(45deg);}
+.topic-fold[open]>summary>.topic-heading .topic-meta::before{transform:translateY(2px) rotate(225deg);}
+.topic-fold>summary:only-child{cursor:default;}
+.topic-fold>summary:only-child .topic-meta::before{visibility:hidden;}
+
 #recruitmentUpdateCard p{margin:4px 0;font-size:13px}
 #recruitmentUpdateCard a{color:var(--rar-deep);font-size:12px}
 #tokyoSecondRecruitment{margin-top:10px;padding-top:9px;border-top:1px solid #D9E5DE}
@@ -2182,9 +2195,9 @@ header.rar-home-header #rarDatasetSelectors{cursor:auto}
       <div class="home-lead">募集馬選びをアシストする RAR</div>
     </div>
 <div class="home-section-title">更新情報</div>
-<div class="topic-card" id="recruitmentUpdateCard" hidden>
-  <div class="topic-meta">公式確認 2026/11/29</div>
-  <b>募集状況</b><p></p>
+<details class="topic-card topic-fold" id="recruitmentUpdateCard" hidden>
+  <summary><span class="topic-heading"><b>募集状況</b><span class="topic-meta">公式確認 2026/11/29</span></span></summary>
+  <p></p>
   <a target="_blank" rel="noopener noreferrer">クラブ公式の募集状況を見る</a>
   <div id="tokyoSecondRecruitment" hidden>
     <b>第2次募集 7頭 <small>RAR未採点</small></b>
@@ -2206,10 +2219,10 @@ header.rar-home-header #rarDatasetSelectors{cursor:auto}
     </details>
     <a href="https://www.tokyo-tc.com/info/detail/11806" target="_blank" rel="noopener noreferrer">クラブ公式の第2次募集案内を見る</a>
   </div>
-</div>
-<div class="topic-card"><div class="topic-meta">β UPDATE</div><b>個別馬ページをアップデート</b><p>測尺・各種適性・狙いレース・精査済みのひとことコメントを追加しました。</p></div>
-<div class="topic-card"><div class="topic-meta">β UPDATE</div><b>お気に入り比較に対応</b><p>お気に入り馬だけをランキング抽出し、選択した評価項目で比較できます。</p></div>
-<div class="topic-card"><div class="topic-meta">β UPDATE</div><b>ランキング表示ベースを保存</b><p>マイページで設定した評価項目・お気に入り・募集中の条件をランキングへ自動反映します。</p></div>
+</details>
+<details class="topic-card topic-fold"><summary><span class="topic-heading"><b>個別馬ページをアップデート</b><span class="topic-meta">β UPDATE</span></span></summary><p>測尺・各種適性・狙いレース・精査済みのひとことコメントを追加しました。</p></details>
+<details class="topic-card topic-fold"><summary><span class="topic-heading"><b>お気に入り比較に対応</b><span class="topic-meta">β UPDATE</span></span></summary><p>お気に入り馬だけをランキング抽出し、選択した評価項目で比較できます。</p></details>
+<details class="topic-card topic-fold"><summary><span class="topic-heading"><b>ランキング表示ベースを保存</b><span class="topic-meta">β UPDATE</span></span></summary><p>マイページで設定した評価項目・お気に入り・募集中の条件をランキングへ自動反映します。</p></details>
 <div class="home-section-title">チャットルーム</div>
 <div class="coming-card soon-overlay"><b>CHAT ROOM</b><p>募集馬ごとの情報交換やディスカッション</p></div>
 </section>
@@ -5122,7 +5135,7 @@ applyRankBase(); syncBaseControls(); syncPlanLocks(); syncScenarioButtons(); syn
 window.addEventListener("online",()=>{updateAppDiagnostics();updateConnectivityUI();}); window.addEventListener("offline",()=>{updateAppDiagnostics();updateConnectivityUI();});
 </script>
 
-<script src="./system-master-sync-career-v6.js?v=recruitment-20261129" defer></script>
+<script src="./system-master-sync-career-v6.js?v=compact-updates-20261207" defer></script>
 
 <script>
 if ("serviceWorker" in navigator) {
