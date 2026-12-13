@@ -124,5 +124,5 @@ assert.equal(swapped.turf,'主適性外');
 assert.ok(index.includes('renderHorseSuitability(currentHorse)'));
 assert.ok(index.includes('分布は勝率ではありません'));
 assert.ok(index.includes('system-master-sync-career-v6.js?v=compact-updates-20261207'));
-assert.match(fs.readFileSync('sw.js','utf8'), /^const CACHE_NAME="rar-rc71-compact-updates-20261207-v78";/m, 'Use the current release cache for the PWA app shell');;
+assert.match(fs.readFileSync('sw.js','utf8'), /^const CACHE_NAME="rar-rc71-ranking-price-rank-20261213-v80";/m, 'Use the current release cache for the PWA app shell');
 console.log('INDIVIDUAL_ESTIMATE_RENDER_AND_LEGACY_PRESERVATION_PASS');
