@@ -3494,13 +3494,22 @@ function competitionRanks(arr,cats,includePersonal=true,useScenario=true){
   return scored.map(x=>({...x,rank:rankMap.get(x.selectedScore)})).sort((a,b)=>a.rank-b.rank||a.no-b.no);
 }
 let rankPriceDirection="";
+function rankingSharePrice(h){
+ const p=Number(h.sharePrice);
+ return Number.isFinite(p) && p>0?p:null;
+}
 function applyRankPriceOrder(ranked,direction){
  if(direction!=="desc" && direction!=="asc")return ranked;
- const valid=h=>h.sharePrice!==null && h.sharePrice!=="" && Number.isFinite(Number(h.sharePrice)) && Number(h.sharePrice)>0;
- return [...ranked].sort((a,b)=>{
-   if(valid(a)!==valid(b))return valid(a)?-1:1;
-   const delta=valid(a)?Number(a.sharePrice)-Number(b.sharePrice):0;
-   return (direction==="desc"?-delta:delta)||a.rank-b.rank||a.no-b.no;
+ let previousPrice=null,priceRank=0;
+ return ranked.map(h=>({horse:h,price:rankingSharePrice(h)})).sort((a,b)=>{
+   if((a.price===null)!==(b.price===null))return a.price===null?1:-1;
+   const delta=a.price===null?0:a.price-b.price;
+   return (direction==="desc"?-delta:delta)||a.horse.rank-b.horse.rank||a.horse.no-b.horse.no;
+ }).map(({horse,price},i)=>{
+   if(price===null)return {...horse,priceRank:null};
+   if(price!==previousPrice)priceRank=i+1;
+   previousPrice=price;
+   return {...horse,priceRank};
  });
 }
 function syncRankPriceSort(){
@@ -3558,8 +3567,12 @@ function renderRanking(){
  const recruitmentBase=suffix?recruitmentName.slice(0,-suffix.length):recruitmentName;
  const registeredName=effectiveRegisteredName(h)||"未登録";
  const officialRank=officialRankMap.get(h.no);
- return `<div class="rankrow ${(rankPriceDirection?h.rank<=3:i<3)?'top':''}" onclick="openHorse(${h.no},'ranking')">
- ${rankEmblemHTML(h.rank,"personal")}
+ const priceMode=Boolean(rankPriceDirection);
+ const shownRank=priceMode?h.priceRank:h.rank;
+ const price=rankingSharePrice(h);
+ const emblem=shownRank===null?'<div class="rank-badge-wrap" aria-label="価格順位なし">—</div>':rankEmblemHTML(shownRank,"personal");
+ return `<div class="rankrow ${(priceMode?shownRank!==null && shownRank<=3:i<3)?'top':''}" onclick="openHorse(${h.no},'ranking')">
+ ${priceMode && shownRank!==null?emblem.replace('class="rank-badge-wrap"',`class="rank-badge-wrap" title="価格 ${shownRank}位" aria-label="価格 ${shownRank}位"`):emblem}
  <div class="rank-horse-info">
    <div class="rank-info-line1">
      <span class="rank-info-no">No.${h.no}</span>
@@ -3568,7 +3581,7 @@ function renderRanking(){
    </div>
    <div class="rank-info-line2">
      <span class="rank-recruitment-name">${escapeHTML(recruitmentName)}</span>
-     <span class="rank-info-price">${Number(h.sharePrice).toFixed(1).replace(".0","")}万円</span>
+     <span class="rank-info-price">${price===null?"価格未定":`${price.toFixed(1).replace(".0","")}万円`}</span>
    </div>
  </div>
  <div class="score ${effectivePersonalPoint(h.no)>0?'personal-adjusted':(effectivePersonalPoint(h.no)<0?'personal-negative':'')}">${h.selectedScore.toFixed(1)}<small>/${max}</small></div>
