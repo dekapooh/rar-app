@@ -66,6 +66,10 @@ main{padding:70px 14px 14px} .screen{display:none} .screen.active{display:block}
 .rank-top-sticky{position:sticky;top:56px;z-index:30;background:#fff;padding:4px 0 4px;border-bottom:1px solid var(--line);box-shadow:0 2px 6px rgba(15,47,87,.06)}
 .rank-title-row{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:4px}
 .rank-title-row .section-title{margin:0}
+.rank-title-actions{display:flex;align-items:center;justify-content:flex-end;gap:5px;flex-wrap:wrap}
+.rank-price-sort{font:inherit;font-size:11px;font-weight:800;color:#0f4a35;background:#fff;border:1px solid #BCD0C4;border-radius:9px;min-height:30px;padding:0 6px;white-space:nowrap}
+.rank-price-sort[data-direction]:not([data-direction=""]){background:#0f4a35;color:#fff;border-color:#0f4a35}
+.rank-price-sort:focus-visible{outline:2px solid #ad8424;outline-offset:2px}
 .slim-filter{display:flex;align-items:center;gap:5px;font-size:11px;font-weight:700;color:var(--muted);white-space:nowrap}
 .slim-filter input{margin:0}
 
@@ -2231,7 +2235,8 @@ header.rar-home-header #rarDatasetSelectors{cursor:auto}
   <div class="rank-top-sticky">
     <div class="rank-title-row">
       <div class="section-title">ランキング</div>
-      <div style="display:flex;align-items:center;gap:6px">
+      <div class="rank-title-actions">
+        <button id="rankPriceSort" class="rank-price-sort" type="button" aria-label="価格順：高い順に並べ替え">価格順</button>
         <label class="slim-filter rank-filter-toggle"><input id="favoritesOnly" type="checkbox"><span>お気に入り</span></label>
         <label class="slim-filter rank-filter-toggle"><input id="excludeFull" type="checkbox"><span>募集中のみ</span></label>
         <button id="resetRankFilters" class="rank-reset-btn" type="button">↻</button>
@@ -3488,7 +3493,27 @@ function competitionRanks(arr,cats,includePersonal=true,useScenario=true){
   const rankMap=new Map(unique.map(s=>[s,1+scored.filter(x=>x.selectedScore>s).length]));
   return scored.map(x=>({...x,rank:rankMap.get(x.selectedScore)})).sort((a,b)=>a.rank-b.rank||a.no-b.no);
 }
+let rankPriceDirection="";
+function applyRankPriceOrder(ranked,direction){
+ if(direction!=="desc" && direction!=="asc")return ranked;
+ const valid=h=>h.sharePrice!==null && h.sharePrice!=="" && Number.isFinite(Number(h.sharePrice)) && Number(h.sharePrice)>0;
+ return [...ranked].sort((a,b)=>{
+   if(valid(a)!==valid(b))return valid(a)?-1:1;
+   const delta=valid(a)?Number(a.sharePrice)-Number(b.sharePrice):0;
+   return (direction==="desc"?-delta:delta)||a.rank-b.rank||a.no-b.no;
+ });
+}
+function syncRankPriceSort(){
+ const button=document.getElementById("rankPriceSort");
+ button.dataset.direction=rankPriceDirection;
+ const current=rankPriceDirection==="desc"?"高い順":rankPriceDirection==="asc"?"安い順":"RAR順位";
+ const next=rankPriceDirection==="desc"?"安い順":"高い順";
+ button.textContent=rankPriceDirection==="desc"?"価格順 ↓":rankPriceDirection==="asc"?"価格順 ↑":"価格順";
+ button.setAttribute("aria-label",`一口価格順：現在は${current}。押すと${next}`);
+ button.title=`現在：${current}｜次：${next}`;
+}
 function renderRanking(){
+ syncRankPriceSort();
  const cats=selectedCats(); const list=document.getElementById("rankList");
  if(!cats.length){list.innerHTML='<div class="empty">1項目以上選択してください</div>';document.getElementById("maxScore").textContent="0";document.getElementById("selectionText").textContent="";return}
  const max=cats.reduce((a,k)=>a+MAX[k],0); document.getElementById("maxScore").textContent=max;
@@ -3525,7 +3550,7 @@ function renderRanking(){
  }
  const official=competitionRanks(HORSES,["potential","pedigree","dream","roi"],false,false);
  const officialRankMap=new Map(official.map(x=>[x.no,x.rank]));
- const visibleRanked=ranked;
+ const visibleRanked=applyRankPriceOrder(ranked,rankPriceDirection);
  list.innerHTML=visibleRanked.map((h,i)=>{
  const recruitmentName=String(h.name||"").trim();
  const suffixMatch=recruitmentName.match(/(の\d{2})$/);
@@ -3533,7 +3558,7 @@ function renderRanking(){
  const recruitmentBase=suffix?recruitmentName.slice(0,-suffix.length):recruitmentName;
  const registeredName=effectiveRegisteredName(h)||"未登録";
  const officialRank=officialRankMap.get(h.no);
- return `<div class="rankrow ${i<3?'top':''}" onclick="openHorse(${h.no},'ranking')">
+ return `<div class="rankrow ${(rankPriceDirection?h.rank<=3:i<3)?'top':''}" onclick="openHorse(${h.no},'ranking')">
  ${rankEmblemHTML(h.rank,"personal")}
  <div class="rank-horse-info">
    <div class="rank-info-line1">
@@ -3568,7 +3593,12 @@ document.getElementById("favoritesOnly").addEventListener("change",()=>{
  syncRankFilterVisuals();
  renderRanking();
 });
+document.getElementById("rankPriceSort").addEventListener("click",()=>{
+ rankPriceDirection=rankPriceDirection==="desc"?"asc":"desc";
+ renderRanking();
+});
 document.getElementById("resetRankFilters").addEventListener("click",()=>{
+ rankPriceDirection="";
  // Ranking reset returns to the user's My Page standard settings.
  // Never overwrite rankBase/filterBase/rankBaseScenario here.
  state.priceRange={min:"",max:""};
