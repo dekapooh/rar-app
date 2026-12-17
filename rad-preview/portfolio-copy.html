@@ -1,0 +1,50 @@
+<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer"><title>RAR｜RaD連携</title><style>
+*{box-sizing:border-box}body{margin:0;background:#eef5f0;color:#123f30;font:16px/1.6 system-ui,sans-serif}main{max-width:500px;margin:auto;padding:24px 16px}article{background:#fff;border:1px solid #cadfd1;border-radius:16px;padding:20px}h1,p{margin:0 0 12px}h1{font-size:1.55rem}small{font-weight:800}button{font:inherit;font-weight:800;background:#134d3b;color:#fff;border:0;border-radius:10px;min-height:44px;padding:8px 14px;cursor:pointer}button:disabled{opacity:.5;cursor:default}a{color:#134d3b}#status{margin-top:12px}
+</style></head><body><main><article><small>RAR ・ シルク2026</small><h1>RaDへポートフォリオをコピー</h1><p id="summary">このブラウザにあるRARの登録を確認します。</p><p>取り込み用のデータを端末のクリップボードにコピーします。出資馬・最終候補・希望順・抽優・登録名だけが対象です。メモは含みません。</p><button type="button" id="send" disabled>コピーしてRaDに戻る</button><textarea id="manual" readonly hidden aria-label="取り込み用データ" rows="4" style="width:100%;margin-top:10px"></textarea><p id="status" role="status" aria-live="polite"></p><a href="https://rad-owner-preview.matteeft16.chatgpt.site/#portfolio-paste" id="return" hidden>RaDに戻る</a></article></main><script>
+'use strict';
+const rad='https://rad-owner-preview.matteeft16.chatgpt.site';
+const button=document.getElementById('send'),status=document.getElementById('status'),summary=document.getElementById('summary'),back=document.getElementById('return');
+
+const obj=v=>v&&typeof v==='object'&&!Array.isArray(v)?v:null;
+const ok=k=>/^[1-9][0-9]?$/.test(String(k))&&+k<=85;
+function read(){
+ const st=obj(JSON.parse(localStorage.getItem('rarBetaState')));
+ if(!st)throw Error('このブラウザにRARの登録がありません。普段RARを使っているブラウザで両方を開いてください。');
+ const d=obj(st.datasetPersonal?.['2026:silk'])??(st.activePersonalDatasetKey==='2026:silk'?st:null);
+ if(!d)throw Error('シルク2026の登録が見つかりません。RARでシルク2026を開いてからやり直してください。');
+ const flags=o=>Object.fromEntries(Object.entries(obj(o)??{}).filter(([k,v])=>ok(k)&&Boolean(v)).map(([k])=>[k,true]));
+ const invested=flags(d.invested), excluded=flags(d.excluded), finalists=flags(d.finalists);
+ for(const k of Object.keys(finalists))if(invested[k]||excluded[k])delete finalists[k];
+ const registeredNames={};
+ for(const k of [...Object.keys(invested),...Object.keys(finalists)]){
+  const n=d.registeredNames?.[k];if(typeof n==='string'&&n.trim())registeredNames[k]=n.trim().slice(0,80);
+ }
+ const order=Array.isArray(d.portfolio?.order)?[...new Set(d.portfolio.order.filter(k=>ok(k)&&finalists[k]).map(Number))]:[];
+ const star=ok(d.portfolio?.star)&&finalists[d.portfolio.star]?+d.portfolio.star:null;
+ return {app:'RAR',format:'rar-personal-backup',backupSchema:2,activeDatasetKey:'2026:silk',exportedAt:new Date().toISOString(),data:{invested,finalists,registeredNames,portfolio:{order,star}}};
+}
+function startup(){
+ try{const d=read().data;summary.textContent='出資馬 '+Object.keys(d.invested).length+'頭・最終候補 '+Object.keys(d.finalists).length+'頭';button.disabled=false;}catch(e){summary.textContent=e.message;button.hidden=true;back.hidden=false;}
+}
+function b64(bytes){
+ let s='';for(const n of bytes)s+=String.fromCharCode(n);
+ return btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+}
+button.onclick=async()=>{
+ if(button.disabled)return;
+ button.disabled=true;
+ let code;
+ try{code='RAR-SILK26:'+b64(new TextEncoder().encode(JSON.stringify(read())));}
+ catch(e){button.disabled=false;status.textContent=e.message;return;}
+ try{
+  await navigator.clipboard.writeText(code);
+  location.assign(rad+'/#portfolio-paste');
+ }catch{
+  button.disabled=false;
+  const m=document.getElementById('manual');m.hidden=false;m.value=code;m.focus();m.select();
+  status.textContent='自動でコピーできませんでした。上の欄を長押しして、すべてコピーしてからRaDに戻ってください。';
+  back.hidden=false;
+ }
+};
+startup();
+</script></body></html>
