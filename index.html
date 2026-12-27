@@ -2155,15 +2155,24 @@ header.rar-home-header #rarDatasetSelectors{cursor:auto}
 #portfolio .pf-group .pf-help{margin:0 1px 8px}
 #portfolio .pf-horse{margin:0 0 7px;padding:11px 12px}
 #portfolio .pf-horse[data-star=true]{border-color:#d1a44d}
-#portfolio .pf-row-head{align-items:flex-start}
-#portfolio .pf-heading{min-width:0}
-#portfolio .pf-meta{font-size:10px;font-weight:800;letter-spacing:.035em;color:var(--pf-muted);margin:0 0 3px}
-#portfolio .pf-name{font:inherit;font-size:15px;font-weight:850;line-height:1.3;text-align:left;display:block;max-width:100%;overflow-wrap:anywhere;color:var(--pf-ink);border:0;background:none;padding:2px 0}
+/* Keep each portfolio summary row on one line, including narrow phones.
+   A particularly long name/reference can be scrolled within its own row. */
+#portfolio .pf-horse{min-width:0;padding:8px 9px}
+#portfolio .pf-row-head,#portfolio .pf-readout,#portfolio .pf-tag-readout,#portfolio .pf-reference{display:flex;align-items:center;gap:5px;min-width:0;max-width:100%;white-space:nowrap;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:thin}
+#portfolio .pf-row-head{justify-content:flex-start;gap:5px;padding:2px 0}
+#portfolio .pf-row-head>*{flex:none}
+#portfolio .pf-meta,#portfolio .pf-price{font-size:clamp(10px,2.85vw,12px);font-weight:800;color:var(--pf-muted);margin:0}
+#portfolio .pf-name{font:inherit;font-size:clamp(11px,3.3vw,15px);font-weight:850;line-height:1.35;text-align:left;color:var(--pf-ink);background:none;border:0;padding:5px 0;white-space:nowrap;cursor:pointer}
 #portfolio .pf-name:hover{text-decoration:underline}
-#portfolio .pf-readout{margin:7px 0 5px;padding:7px 9px;border-radius:9px;background:var(--pf-soft);font-size:12px;color:var(--pf-ink);line-height:1.55}
-#portfolio .pf-readout span,#portfolio .pf-reference span{display:block;font-size:10px;font-weight:800;color:var(--pf-muted)}
-#portfolio .pf-reference{line-height:1.5;color:var(--pf-muted);font-size:11px;margin:0 0 7px}
+#portfolio .pf-row-head .pf-action{margin-left:auto;min-height:30px;padding:3px 5px;font-size:clamp(9px,2.7vw,11px);border-radius:6px}
+#portfolio .pf-readout{margin:4px 0 2px;padding:5px 6px;border-radius:7px;background:var(--pf-soft);font-size:clamp(10px,2.95vw,12px);color:var(--pf-ink);line-height:1.5}
+#portfolio .pf-readout span,#portfolio .pf-reference span{flex:none;font-size:clamp(9px,2.7vw,11px);font-weight:800;color:var(--pf-muted)}
+#portfolio .pf-readout strong{flex:none;font-weight:750}
+#portfolio .pf-horse .pf-tag-readout,#portfolio .pf-horse .pf-reference{display:block;font-size:clamp(9px,2.8vw,11px);line-height:1.5;margin:3px 0}
+#portfolio .pf-reference{color:var(--pf-muted)}
 #portfolio .pf-reference span{display:inline;margin-right:4px}
+#portfolio .pf-candidate-controls{display:flex;align-items:center;justify-content:space-between;gap:5px;margin-top:5px}
+#portfolio .pf-candidate-controls .pf-action{min-height:30px;padding:3px 7px}
 #portfolio .rar-portfolio-actions{display:flex;align-items:center;justify-content:space-between;gap:5px;flex-wrap:wrap;margin:0}
 #portfolio .pf-move{display:flex;gap:4px}
 #portfolio .pf-action{font:inherit;font-size:11px;font-weight:800;min-height:42px;padding:6px 8px;color:var(--pf-ink);background:#fff;border:1px solid var(--pf-line);border-radius:9px;cursor:pointer;white-space:nowrap}
@@ -3954,21 +3963,17 @@ function renderRarPortfolio(){
  const marked=candidates[markedIndex];
  strategy.innerHTML='<b>★ 抽優の作戦　'+(marked?'1':'0')+' / 1</b><strong>'+ (marked?escapeHTML(effectiveRegisteredName(marked)||marked.name):'抽優は未設定')+'</strong><small>'+ (marked?'希望 '+(markedIndex+1)+'位。抽優を変えても希望順位はそのまま。':'候補馬の☆を押すと、1頭だけに抽優の印を付けられます。')+'</small>';
  const rowLabel=o=>{
-   const parts=[];
-   if(Object.hasOwn(portfolioRanges,o.surface)){
-     parts.push(o.surface==="turf"?"芝":"ダート");
-     if(portfolioRanges[o.surface].includes(o.min)&&portfolioRanges[o.surface].includes(o.max)){
-       parts.push(o.min===o.max?portfolioDistance(o.min):portfolioDistance(o.min)+"〜"+portfolioDistance(o.max));
-     }
-   }
-   if(portfolioGrowth.includes(o.growth))parts.push(o.growth);
-   return parts.length?parts.join(" ／ "):"未設定";
+   const surface=Object.hasOwn(portfolioRanges,o.surface)?(o.surface==="turf"?"芝":"ダート"):"未設定";
+   const distance=Object.hasOwn(portfolioRanges,o.surface)&&portfolioRanges[o.surface].includes(o.min)&&portfolioRanges[o.surface].includes(o.max)
+     ?(o.min===o.max?portfolioDistance(o.min):portfolioDistance(o.min)+"〜"+portfolioDistance(o.max)):"未設定";
+   const growth=portfolioGrowth.includes(o.growth)?o.growth:"未設定";
+   return [surface,distance,growth].join(" ／ ");
  };
  const card=(h,i)=>{
    const no=h.no,o=normalizePersonalObject(data[no]), mark=silk&&i>=0&&Number(p.star)===no;
    const name=effectiveRegisteredName(h)||h.name;
    const ref=canViewHorseSuitability(no)?[h.distance,h.growth].filter(Boolean).map(escapeHTML).join(" ／ "):"";
-   const price=Number(h.sharePrice)>0?' ・ '+Number(h.sharePrice).toLocaleString("ja-JP",{maximumFractionDigits:2})+'万円/口':"";
+   const price=Number(h.sharePrice)>0?Number(h.sharePrice).toLocaleString("ja-JP",{maximumFractionDigits:2})+'万円/口':"価格未設定";
    const button=(act,label,suffix="")=>'<button type="button" class="pf-action'+(act==="star"?" pf-star":"")+'" data-p-action="'+act+'" data-no="'+no+'" '+suffix+'>'+label+'</button>';
    const memoCount=Object.values(normalizePersonalObject(o.memos)).filter(v=>typeof v==="string"&&v.trim()).length;
    const edit='<form data-no="'+no+'" id="rar-p-form-'+no+'" hidden><div class="rar-portfolio-pair"><label>馬場適性<select name="surface">'+
@@ -3977,15 +3982,18 @@ function renderRarPortfolio(){
      '</select></label></div><fieldset><legend>距離適性</legend><p class="pf-help">保存すると、見立てがチーム編成に自動で反映されます。</p><div class="rar-portfolio-pair"><label>下限<select name="min"></select></label><label>上限<select name="max"></select></label></div></fieldset>'+
      '<details><summary>各要素の一口メモ'+(memoCount?'（'+memoCount+'）':'')+'</summary>'+portfolioMemos.map((v,j)=>'<label>'+v+'<textarea name="memo-'+j+'" maxlength="160" rows="2">'+escapeHTML(o.memos?.[v]??"")+'</textarea></label>').join("")+
      '</details><div class="rar-portfolio-actions"><button type="submit" class="btn">保存</button>'+button("cancel","キャンセル")+'</div><p role="status" data-p-error></p></form>';
-   return '<article class="card pf-horse" data-star="'+mark+'"><div class="pf-row-head"><div class="pf-heading">'+
-     '<div class="pf-meta">'+(i<0?'出資馬':'希望 '+(i+1)+'位')+' ・ No.'+no+price+'</div>'+
-     '<button type="button" class="pf-name" data-p-action="detail" data-no="'+no+'">'+escapeHTML(name)+'</button></div>'+
-     (i>=0&&silk?button("star",mark?"★ 抽優":"☆ 抽優",'aria-pressed="'+mark+'" aria-label="'+escapeHTML(name)+(mark?'の抽優を外す':'に抽優を付ける')+'"'):"")+
-     '</div><div class="pf-readout"><span>自分の見立て</span><strong>'+escapeHTML(rowLabel(o))+'</strong></div>'+
-     '<p class="pf-tag-readout">'+portfolioCategories.slice(4).filter(([key])=>portfolioCategoryMatches(h,o,key)).map(([,label])=>label).join(" ・ ")+'</p>'+
+   const tags=portfolioCategories.slice(4).filter(([key])=>portfolioCategoryMatches(h,o,key)).map(([,label])=>label).join(" ・ ");
+   return '<article class="card pf-horse" data-star="'+mark+'"><div class="pf-row-head">'+
+     '<span class="pf-meta">No.'+no+'</span>'+
+     '<button type="button" class="pf-name" data-p-action="detail" data-no="'+no+'">'+escapeHTML(h.name)+'</button>'+
+     '<span class="pf-price">'+escapeHTML(price)+'</span>'+
+     button("edit","見立て・メモ"+(memoCount?" "+memoCount+"件":""),'aria-expanded="false" aria-controls="rar-p-form-'+no+'"')+
+     '</div><div class="pf-readout"><span>見立て</span><strong>'+escapeHTML(rowLabel(o))+'</strong></div>'+
+     '<p class="pf-tag-readout">'+(tags||'カテゴリ未設定')+'</p>'+
      (ref?'<p class="pf-reference"><span>RAR参考</span>'+ref+'</p>':"")+
-     '<div class="rar-portfolio-actions">'+button("edit","見立て・メモ"+(memoCount?" "+memoCount+"件":""),'aria-expanded="false" aria-controls="rar-p-form-'+no+'"')+
-     (i<0?"":'<div class="pf-move">'+button("up","↑ 上へ",(i===0?"disabled ":"")+'aria-label="'+escapeHTML(name)+'を上へ"')+button("down","↓ 下へ",(i===candidates.length-1?"disabled ":"")+'aria-label="'+escapeHTML(name)+'を下へ"')+'</div>')+'</div>'+edit+'</article>';
+     (i<0?"":'<div class="pf-candidate-controls"><span class="pf-meta">希望 '+(i+1)+'位</span>'+
+       (silk?button("star",mark?"★ 抽優":"☆ 抽優",'aria-pressed="'+mark+'" aria-label="'+escapeHTML(name)+(mark?'の抽優を外す':'に抽優を付ける')+'"'):"")+
+       '<div class="pf-move">'+button("up","↑ 上へ",(i===0?"disabled ":"")+'aria-label="'+escapeHTML(name)+'を上へ"')+button("down","↓ 下へ",(i===candidates.length-1?"disabled ":"")+'aria-label="'+escapeHTML(name)+'を下へ"')+'</div></div>')+edit+'</article>';
  };
  const section=(title,count,help,body)=>'<section class="pf-group"><div class="pf-section-head"><h2>'+title+'</h2><span class="note">'+count+'頭</span></div>'+(help?'<p class="pf-help">'+help+'</p>':"")+body+'</section>';
  const empty=(message,id,label)=>'<div class="card pf-empty">'+message+'<br><button type="button" class="pf-action" data-p-action="'+id+'">'+label+'</button></div>';
