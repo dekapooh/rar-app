@@ -3985,7 +3985,7 @@ function renderRarPortfolio(){
    const tags=portfolioCategories.slice(4).filter(([key])=>portfolioCategoryMatches(h,o,key)).map(([,label])=>label).join(" ・ ");
    return '<article class="card pf-horse" data-star="'+mark+'"><div class="pf-row-head">'+
      '<span class="pf-meta">No.'+no+'</span>'+
-     '<button type="button" class="pf-name" data-p-action="detail" data-no="'+no+'">'+escapeHTML(h.name)+'</button>'+
+     '<button type="button" class="pf-name" data-p-action="detail" data-no="'+no+'">'+escapeHTML(name)+'</button>'+
      '<span class="pf-price">'+escapeHTML(price)+'</span>'+
      button("edit","見立て・メモ"+(memoCount?" "+memoCount+"件":""),'aria-expanded="false" aria-controls="rar-p-form-'+no+'"')+
      '</div><div class="pf-readout"><span>見立て</span><strong>'+escapeHTML(rowLabel(o))+'</strong></div>'+
